@@ -7,6 +7,8 @@ async function setup(page: Page): Promise<{ sent: Request[]; errors: string[] }>
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error' && !m.location().url.endsWith('/icon.svg')) errors.push(`${m.text()} ${m.location().url}`) })
   await page.route('https://geocoding-api.open-meteo.com/**', (r) => r.fulfill({ json: { results: [{ name: 'Lisbon', latitude: 38.7, longitude: -9.1, timezone: 'Europe/Lisbon', country: 'Portugal', admin1: 'Lisbon' }] } }))
+  // The real my-data folder is private, so tests never read it.
+  await page.route('**/my-data/**', (r) => r.fulfill({ json: { clothes: '', photos: [] } }))
   const hours = (url: string) => {
     const q = new URL(url).searchParams, time: string[] = []
     for (let t = Date.parse(`${q.get('start_date')}T00:00:00Z`); t <= Date.parse(`${q.get('end_date')}T00:00:00Z`); t += 86_400_000) for (let h = 0; h < 24; h++) time.push(`${new Date(t).toISOString().slice(0, 10)}T${String(h).padStart(2, '0')}:00`)
@@ -113,4 +115,41 @@ test('photo to labelled garment, with no image leaving the laptop, then backup a
   await expect(page.getByRole('img', { name: 'navy t-shirt' })).toBeVisible()
   expect(sent.map((r) => r.url())).toEqual([])
   expect(errors).toEqual([])
+})
+
+test('loads the my-data folder once, without duplicates', async ({ page }) => {
+  const { errors } = await setup(page)
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+  await page.route('**/my-data/**', (r) => r.request().url().endsWith('.json') ? r.fulfill({ json: { clothes: '# note\nnavy chinos\nred polo shirt\nred polo shirt\nyellow t-shirt (check)', photos: ['my shoes.png'] } }) : r.fulfill({ body: png, contentType: 'application/octet-stream' }))
+  await page.goto('/')
+  await expect(page.getByText('4 listed items and 1 photo')).toBeVisible()
+  await page.getByRole('button', { name: 'Add them to my closet' }).click()
+  await expect(page.getByText(/Added 4 items from your list. Added 1 photos./)).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('link', { name: 'See your closet' }).click()
+  await expect(page.getByText('5 items', { exact: true })).toBeVisible()
+  await expect(page.getByText('T-shirt, check this')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('5 items', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add them to my closet' })).toHaveCount(0)
+  page.on('dialog', (d) => void d.accept())
+  await page.getByText('4 items have no photo').click()
+  await page.getByRole('button', { name: 'Remove 4 items without photos' }).click()
+  await expect(page.getByText('1 item', { exact: true })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('every demo works with no network', async ({ page }) => {
+  const { sent } = await setup(page)
+  await page.route(/open-meteo/, (r) => r.abort())
+  await page.goto('/')
+  await page.getByRole('button', { name: 'See an example' }).click()
+  await expect(page.getByRole('tab')).toHaveCount(4)
+  await expect(page.getByText('this example uses sample weather')).toBeVisible()
+  const before = sent.length
+  await page.getByRole('button', { name: 'Wedding in Pune' }).click()
+  await expect(page.getByRole('heading', { name: 'Wedding in Pune (example)' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Evening: Sangeet' })).toBeVisible()
+  await page.getByRole('button', { name: 'Quebec in January' }).click()
+  await expect(page.getByRole('heading', { name: 'Your closet does not cover this trip' })).toBeVisible()
+  expect(sent.length).toBe(before)
 })

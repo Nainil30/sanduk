@@ -86,3 +86,22 @@ export const applyLabel = ({ label, garment }: LabelMatch): Garment => {
   void _file
   return applyMachineTags(garment, { ...rest, colours: cleanColours(colours) }, 'llm', Math.max(0.31, confidence))
 }
+
+export const promptDoc = (): string => `# Label your photos with Gemini
+
+Use this after adding your photos to the app. No API key is needed.
+
+1. In the app, open **Closet**, then **Label with Gemini**, and click **Download numbered copies**.
+2. Extract the zip. Each \`batch\` folder holds up to ${CHAT_BATCH} photos.
+3. Start a new Gemini chat, paste the prompt below, attach the first batch and send it.
+4. Copy the whole reply into the box in the app, check the labels, and click **Save**.
+5. Attach the next batch in the same chat. Repeat until done.
+
+The reply is JSON. You do not need to save it as a file.
+
+## The prompt
+
+\`\`\`text
+${chatPrompt()}
+\`\`\`
+`

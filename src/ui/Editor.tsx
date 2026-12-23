@@ -39,7 +39,7 @@ export function Editor({ g, done, doneLabel = 'Done', confirmType = false }: { g
           <div className="sm:col-span-2"><span className="lbl">Good for</span><Chips label="Good for" value={g.activities} onChange={(a) => edit({ activities: g.activities.includes(a) ? g.activities.filter((x) => x !== a) : [...g.activities, a] })} options={[['walking', 'Lots of walking'], ['hiking', 'Hiking'], ['beach', 'Beach'], ['gym', 'Gym'], ['dancing', 'Dancing'], ['snow', 'Snow']]} /></div>
           <div className="sm:col-span-2"><Field label="Fit notes"><input className="field" key={g.fitNote} defaultValue={g.fitNote} maxLength={300} placeholder="Sleeves are short, needs a belt" onBlur={(e) => { if (e.target.value !== g.fitNote) edit({ fitNote: e.target.value }) }} /></Field></div>
         </div></details>
-        <div className="flex flex-wrap gap-3 pt-2"><button className="btn btn-main" disabled={!picked} onClick={() => { if (confirmType) edit({ type: g.type }); done() }}>{doneLabel}</button><button className="btn" onClick={() => { if (confirm(`Delete ${g.name}? This cannot be undone.`)) void removeGarment(g).then(() => (confirmType ? done() : go('closet'))) }}>Delete</button></div>
+        <div className="flex flex-wrap gap-3 pt-2"><button className="btn btn-main" disabled={!picked} onClick={() => { if (confirmType || unsure) edit({ type: g.type }); done() }}>{doneLabel}</button><button className="btn" onClick={() => { if (confirm(`Delete ${g.name}? This cannot be undone.`)) void removeGarment(g).then(() => (confirmType ? done() : go('closet'))) }}>Delete</button></div>
         </>}
       </div>
     </div>

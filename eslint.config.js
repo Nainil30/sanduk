@@ -3,7 +3,7 @@ import hooks from 'eslint-plugin-react-hooks'
 import ts from 'typescript-eslint'
 
 export default ts.config(
-  { ignores: ['dist', 'node_modules', 'cli/*.mjs', 'eslint.config.js', 'test-results', 'playwright-report'] },
+  { ignores: ['dist', 'node_modules', '.tools', 'my-data', 'cli/*.mjs', 'eslint.config.js', 'test-results', 'playwright-report'] },
   js.configs.recommended,
   ...ts.configs.strict,
   { rules: { 'no-undef': 'off', '@typescript-eslint/no-explicit-any': 'error', '@typescript-eslint/no-non-null-assertion': 'off', '@typescript-eslint/no-dynamic-delete': 'off' } },

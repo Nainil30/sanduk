@@ -45,6 +45,7 @@ export function typedToGarment(item: TypedItem, id: string, createdAt: string): 
   const cs = colours.slice(0, 3).map((c, i, all) => ({ ...namedColour(c), share: i === 0 ? 1 - 0.2 * (all.length - 1) : 0.2 }))
   const clean = item.text.replace(/^\s*(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)\s*(x|pairs? of|pairs?)?\s+/i, '')
   const g = makeGarment(id, item.type, cs, createdAt, 'typed', { quantity: item.quantity, pattern: item.pattern, name: (clean[0]?.toUpperCase() ?? '') + clean.slice(1, 100) })
+  if (item.unsure) g.tags.type = { source: 'typed', confidence: 0.5 }
   if (item.material) g.material = item.material
   g.tags.colours = { source: 'typed', confidence: item.colours.length > 0 ? 0.95 : 0.3 }
   if (/flannel/i.test(item.text)) { g.warmth = 0.27; g.formality = 2.6; g.breathability = 1 }

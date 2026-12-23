@@ -1,7 +1,10 @@
-import { DEMO_ID, demoTrip } from '../data/demo.ts'
+import { DEMOS, demoOf, demoTrip, type Demo } from '../data/demo.ts'
 import { weekday } from '../engine/explain.ts'
 import { db, getLastBackup } from '../services/db.ts'
+import { FolderNote } from './FolderNote.tsx'
 import { go, localToday, niceDate, useLive } from './hooks.ts'
+
+export async function openDemo(d: Demo): Promise<void> { await db.trips.put(demoTrip(d, localToday())); await db.plans.delete(d.id); go(`trip/${d.id}`) }
 
 export function Trips() {
   const trips = useLive(() => db.trips.orderBy('startDate').toArray())
@@ -9,9 +12,8 @@ export function Trips() {
   const backup = useLive(getLastBackup)
   if (!trips || count === undefined) return null
   const today = localToday()
-  const mine = trips.filter((t) => t.id !== DEMO_ID)
+  const mine = trips.filter((t) => !demoOf(t.id))
   const next = mine.filter((t) => t.endDate >= today), past = mine.filter((t) => t.endDate < today).reverse()
-  const demo = async (): Promise<void> => { await db.trips.put(demoTrip(today)); await db.plans.delete(DEMO_ID); go(`trip/${DEMO_ID}`) }
   const stale = count > 0 && (!backup || Date.now() - Date.parse(backup) > 14 * 86_400_000)
   return (
     <div className="grid gap-10">
@@ -26,9 +28,10 @@ export function Trips() {
         )}
         <div className="flex flex-wrap gap-3">
           <a className="btn btn-main" href="#/trip/new">Plan a trip</a>
-          <button className="btn" onClick={() => void demo()}>See an example</button>
+          <button className="btn" onClick={() => void openDemo(DEMOS[0]!)}>See an example</button>
         </div>
       </header>
+      <FolderNote />
       {count === 0 && <p className="note max-w-prose">Your closet is empty. <a className="underline" href="#/closet/type">Type a list of clothes</a> to start in a minute, or <a className="underline" href="#/closet/photos">add photos</a>. You only need the 15 to 20 things you might take.</p>}
       {stale && <p className="note max-w-prose">{backup ? `Your last backup was ${niceDate(backup.slice(0, 10))}.` : 'You have not backed up yet.'} Your closet lives only in this browser. <a className="underline" href="#/settings">Back it up</a></p>}
       {[['Later trips', next.slice(1)], ['Past trips', past]].map(([title, list]) => (list as typeof mine).length > 0 && (

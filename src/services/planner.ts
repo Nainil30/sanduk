@@ -1,8 +1,8 @@
-import { DEMO_ID, demoCloset } from '../data/demo.ts'
+import { demoCloset, demoOf, demoWeather } from '../data/demo.ts'
 import type { Plan } from '../engine/types.ts'
 import { PlanInput, type Garment, type Trip } from '../model/schema.ts'
 import { db, getCloset, getProfile, type SavedPlan } from './db.ts'
-import { getWeather } from './weather.ts'
+import { getWeather, type WeatherResult } from './weather.ts'
 
 let worker: Worker | null = null
 let next = 1
@@ -18,11 +18,18 @@ function solve(input: PlanInput): Promise<Plan> {
 }
 /** A photo whose type nobody has confirmed is not safe to plan with. */
 export const needsType = (g: Garment): boolean => (g.tags.type?.confidence ?? 0) < 0.3
-export const closetFor = async (trip: Trip): Promise<Garment[]> => (trip.id === DEMO_ID ? demoCloset : getCloset())
+export const closetFor = async (trip: Trip): Promise<Garment[]> => { const d = demoOf(trip.id); return d ? demoCloset(d) : getCloset() }
 
+async function weatherFor(trip: Trip, force: boolean): Promise<WeatherResult> {
+  const d = demoOf(trip.id)
+  const sample = (note: string): WeatherResult => ({ days: demoWeather(d!, trip.startDate), note, at: new Date().toISOString() })
+  const moved = d && demoWeather(d, trip.startDate).at(-1)?.date !== trip.endDate
+  if (d && !d.live && !moved) return sample('')
+  try { return await getWeather(trip.place, trip.startDate, trip.endDate, force) } catch (e) { if (d && !moved) return sample('Could not reach the weather service, so this example uses sample weather.'); throw e }
+}
 export async function planTrip(trip: Trip, forceWeather = false): Promise<SavedPlan> {
   const old = await db.plans.get(trip.id)
-  const [closet, profile, w] = await Promise.all([closetFor(trip), getProfile(), getWeather(trip.place, trip.startDate, trip.endDate, forceWeather)])
+  const [closet, profile, w] = await Promise.all([closetFor(trip), getProfile(), weatherFor(trip, forceWeather)])
   const input = PlanInput.parse({ trip, closet: closet.filter((g) => !needsType(g)), profile, weather: w.days })
   const plan = await solve(input)
   const ids = new Set(plan.packing.items.map((i) => i.id))

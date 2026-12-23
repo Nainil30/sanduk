@@ -11,6 +11,7 @@ import { applyLabel, CHAT_BATCH, chatPrompt, matchLabels, parseLabels, refName, 
 import { needsType } from '../services/planner.ts'
 import { Chips, GarmentPic, Swatch } from './bits.tsx'
 import { Editor, TypeSelect } from './Editor.tsx'
+import { FolderNote } from './FolderNote.tsx'
 import { go, message, useLive } from './hooks.ts'
 
 export function Closet({ view }: { view: string }) {
@@ -27,6 +28,7 @@ export function Closet({ view }: { view: string }) {
 
 function Grid({ closet }: { closet: Garment[] }) {
   const [group, setGroup] = useState('All'), [find, setFind] = useState(''), [status, setStatus] = useState('any')
+  const drawn = closet.filter((g) => !g.photoId && g.slot !== 'basic')
   const todo = closet.filter(needsType).length
   const shown = closet.filter((g) => (group === 'All' || typeOf(g.type).group === group) && (status === 'any' || g.status === status) && g.name.toLowerCase().includes(find.toLowerCase())).sort((a, b) => TYPE_GROUPS.indexOf(typeOf(a.type).group) - TYPE_GROUPS.indexOf(typeOf(b.type).group) || (a.name < b.name ? -1 : 1))
   const groups = TYPE_GROUPS.filter((x) => closet.some((g) => typeOf(g.type).group === x))
@@ -36,12 +38,14 @@ function Grid({ closet }: { closet: Garment[] }) {
   }
   return (
     <div className="grid gap-7">
-      <header className="grid gap-3"><h1>Closet</h1><p className="text-soft">{closet.length === 0 ? 'Nothing here yet. Start with the 15 to 20 things you might take on your next trip.' : `${closet.length} items`}</p>
+      <header className="grid gap-3"><h1>Closet</h1><p className="text-soft">{closet.length === 0 ? 'Nothing here yet. Start with the 15 to 20 things you might take on your next trip.' : `${closet.length} ${closet.length === 1 ? "item" : "items"}`}</p>
         <div className="flex flex-wrap gap-3"><a className="btn btn-main" href="#/closet/photos">Add photos</a><a className="btn" href="#/closet/type">Type a list</a>{!closet.some((g) => g.slot === 'basic') && <button className="btn" onClick={() => void basics()}>Add socks and underwear</button>}{closet.some((g) => g.photoId) && <a className="btn" href="#/closet/label">Label with Gemini</a>}</div></header>
+      <FolderNote />
+      {drawn.length > 0 && drawn.length < closet.length && closet.some((g) => g.photoId) && <details className="note"><summary className="cursor-pointer">{drawn.length} items have no photo</summary><p className="py-2">If you have now photographed these, remove the old text versions so nothing appears twice. Their fit marks go too.</p><button className="btn" onClick={() => { if (confirm(`Remove all ${drawn.length} items without a photo? This cannot be undone. Save a backup first if you are unsure.`)) void db.garments.bulkDelete(drawn.map((g) => g.id)) }}>Remove {drawn.length} items without photos</button></details>}
       {todo > 0 && <p className="note note-warn">{todo} {todo === 1 ? 'photo needs' : 'photos need'} a type before {todo === 1 ? 'it' : 'they'} can be used in a plan. <a className="underline font-semibold" href="#/closet/label">Label with Gemini</a> or <a className="underline font-semibold" href="#/closet/review">do it by hand</a></p>}
       {closet.length > 0 && <>
         <div className="grid gap-3"><Chips label="Type" value={group} onChange={setGroup} options={['All', ...groups].map((x) => [x, x] as const)} /><div className="flex flex-wrap gap-3"><input className="field !w-56" type="search" aria-label="Search closet" placeholder="Search" value={find} onChange={(e) => setFind(e.target.value)} /><select className="field !w-44" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="any">Any status</option>{STATUSES.map((s) => <option key={s} value={s}>{{ available: 'Available', laundry: 'In laundry', lent: 'Lent out', retired: 'Retired' }[s]}</option>)}</select></div></div>
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-3">{shown.map((g) => <li key={g.id}><a href={`#/closet/${g.id}`} className="block rounded-xl bg-ground p-3 h-full hover:outline-2 outline-accent"><span className={`block h-32 ${g.status === 'available' ? '' : 'opacity-40'}`}><GarmentPic g={g} /></span><span className="block font-semibold leading-tight mt-2 break-words">{g.name}</span><span className="block text-sm text-soft">{needsType(g) ? 'Needs a type' : typeOf(g.type).label}{g.quantity > 1 ? `, ${g.quantity}` : ''}{g.status !== 'available' ? `, ${{ laundry: 'in laundry', lent: 'lent out', retired: 'retired' }[g.status]}` : ''}</span></a></li>)}</ul>
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-3">{shown.map((g) => <li key={g.id}><a href={`#/closet/${g.id}`} className="block rounded-xl bg-ground p-3 h-full hover:outline-2 outline-accent"><span className={`block h-32 ${g.status === 'available' ? '' : 'opacity-40'}`}><GarmentPic g={g} /></span><span className="block font-semibold leading-tight mt-2 break-words">{g.name}</span><span className="block text-sm text-soft">{needsType(g) ? 'Needs a type' : typeOf(g.type).label}{!needsType(g) && (g.tags.type?.confidence ?? 1) < 0.6 ? ', check this' : ''}{g.quantity > 1 ? `, ${g.quantity}` : ''}{g.status !== 'available' ? `, ${{ laundry: 'in laundry', lent: 'lent out', retired: 'retired' }[g.status]}` : ''}</span></a></li>)}</ul>
         {shown.length === 0 && <p>No items match.</p>}
       </>}
     </div>

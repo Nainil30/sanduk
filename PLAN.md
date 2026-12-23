@@ -8,13 +8,16 @@ Version 1 is built. It is a personal app for one person on one laptop.
 
 | Brief | Now | Why |
 |---|---|---|
-| Public site on GitHub Pages | Runs locally from `start-sanduk.cmd` | You want it only for yourself. Nothing is published |
+| Public site on GitHub Pages | Runs locally from `start-sanduk.cmd` | You want it only for yourself. The website itself is not published |
 | Stop for review after each phase | All phases built together | You asked for all the components |
 | On-device tagging model (54 to 94 MB) | Not included | Your Gemini app labels photos, so the large download adds little |
 | Gemini key as the main LLM route | Gemini app with paste-back first, key optional | You have Gemini Pro. No key, no quota code, no later LLM calls |
 | Ollama adapter | Not included | Not needed with Gemini |
 | Installable phone app | "Save for phone" makes one offline file | The closet lives on the laptop |
-| CI and deployment | Not included | No public repository |
+| CI and deployment | Not included | The repository holds the code; the app still runs only on a laptop |
+| Setup by hand | `setup.cmd` installs a pinned Node inside the folder | Works on another Windows laptop without admin rights |
+| One live demo | Three demos, with saved sample weather | An interview should not depend on Wi-Fi |
+| Clothes only in the browser | Also loads `my-data/clothes.txt` and `my-data/photos` | A private folder is easier to fill. Git ignores it |
 | BiRefNet cutouts (99 to 115 MB) | U-2-Netp (4.6 MB) | Ships in the folder and works offline. Swap it if real photos cut out poorly |
 
 ## Corrections to the brief's logic

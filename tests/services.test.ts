@@ -5,7 +5,13 @@ import type { Garment } from '../src/model/schema.ts'
 import { friendlyError, phraseIsSafe } from '../src/services/gemini.ts'
 import { dominantColours } from '../src/services/image.ts'
 import { parseItinerary } from '../src/services/itinerary.ts'
-import { applyLabel, chatPrompt, matchLabels, parseLabels } from '../src/services/labels.ts'
+import { applyLabel, chatPrompt, matchLabels, parseLabels, promptDoc } from '../src/services/labels.ts'
+import { newLines } from '../src/services/folder.ts'
+import { localData } from '../local-data.ts'
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { climateDay, forecastToDays } from '../src/services/weather.ts'
 
 const label = (file: string, type = 'jeans', name = 'Blue jeans') => ({ file, type, name, colours: [{ name: 'Denim', hex: '#48658A', share: 1 }], pattern: 'solid', material: 'denim', formality: 2.5, confidence: 0.9 })
@@ -45,6 +51,7 @@ describe('labels from the Gemini app', () => {
     expect(done).toMatchObject({ type: 'jeans', slot: 'bottom', name: 'Date jeans', fit: 'tight', material: 'denim', warmth: 0.27 })
     expect(done.colours[0]!.name).toBe('denim')
   })
+  it('keeps the saved copy of the prompt up to date', () => expect(readFileSync('docs/gemini-prompt.md', 'utf8').replace(/\r\n/g, '\n')).toBe(promptDoc()))
   it('offers every wearable type in the prompt', () => { const p = chatPrompt(); for (const t of TAXONOMY.filter((x) => x.slot !== 'basic')) expect(p).toContain(`${t.id}: `) })
 })
 
@@ -89,5 +96,27 @@ describe('colours from photos', () => {
     const c = dominantColours(px)
     expect(c.map((x) => x.name)).toEqual(['navy', 'white'])
     expect(dominantColours(px)).toEqual(c)
+  })
+})
+
+describe('my-data folder', () => {
+  it('offers only what is new, and keeps identical items', () => {
+    const text = '# my clothes\r\nred polo shirt\r\nred polo shirt\r\nnavy chinos\r\nflurble'
+    expect(newLines(text, [], [])).toMatchObject({ items: [{ type: 'polo' }, { type: 'polo' }, { type: 'chinos' }], unread: ['flurble'] })
+    expect(newLines(text, ['red polo shirt', 'navy chinos'], []).items.map((i) => i.type)).toEqual(['polo'])
+    expect(newLines(text, [], ['Red polo shirt', 'Red polo shirt', 'Navy chinos']).items).toEqual([])
+    expect(newLines(text, ['red polo shirt', 'red polo shirt'], ['Red polo shirt']).items.map((i) => i.type)).toEqual(['chinos'])
+  })
+  it('serves only listed photos, and only to this page', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sanduk-'))
+    mkdirSync(join(dir, 'photos')); writeFileSync(join(dir, 'photos', 'my shoes.jpg'), 'x'); writeFileSync(join(dir, 'secret.txt'), 's'); writeFileSync(join(dir, 'clothes.txt'), 'navy chinos')
+    const root = pathToFileURL(dir + '/')
+    const get = (url: string, headers: Record<string, string> = {}) => localData({ url, method: 'GET', headers: { host: '127.0.0.1:5180', ...headers } }, root)
+    expect(JSON.parse(String(get('/my-data/index.json')!.body))).toEqual({ clothes: 'navy chinos', photos: ['my shoes.jpg'] })
+    expect(get('/my-data/photos/my%20shoes.jpg')!.status).toBe(200)
+    for (const bad of ['/my-data/photos/..%2Fsecret.txt', '/my-data/photos/%2e%2e%5csecret.txt', '/my-data/secret.txt', '/my-data/photos/%ZZ']) expect(get(bad)!.status).toBe(404)
+    expect(get('/my-data/index.json', { host: 'evil.example:5180' })!.status).toBe(403)
+    expect(get('/my-data/index.json', { 'sec-fetch-site': 'cross-site' })!.status).toBe(403)
+    expect(get('/index.html')).toBeNull()
   })
 })
