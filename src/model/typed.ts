@@ -13,10 +13,12 @@ const COLOURS = [...Object.keys(NAMED_COLOURS), ...Object.keys(COLOUR_ALIASES)].
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const hasWord = (text: string, word: string): boolean => new RegExp(`(^|[^a-z])${escape(word)}s?(?=$|[^a-z])`).test(text)
 
-export interface TypedItem { text: string; type: string | null; colours: string[]; pattern: Garment['pattern']; material: Garment['material'] | null; quantity: number }
+export interface TypedItem { text: string; type: string | null; colours: string[]; pattern: Garment['pattern']; material: Garment['material'] | null; quantity: number; unsure: boolean }
 
 export function parseTypedLine(raw: string): TypedItem {
-  const text = raw.trim()
+  // "(check)" at the end means "not sure", not a checked pattern.
+  const text = raw.trim().replace(/\s*\(\s*check\s*\)$/i, '')
+  const unsure = text !== raw.trim()
   let s = ` ${text.toLowerCase()} `
   let quantity = 1
   const num = /^\s*(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)\s*(x|pairs? of|pairs?)?\s+/.exec(s)
@@ -30,7 +32,9 @@ export function parseTypedLine(raw: string): TypedItem {
     rest = rest.replace(c, ' ')
   }
   colours.sort((a, b) => { const at = (n: string): number => Math.min(...[n, ...Object.keys(COLOUR_ALIASES).filter((k) => COLOUR_ALIASES[k] === n)].map((k) => { const i = s.indexOf(k); return i < 0 ? 9999 : i })); return at(a) - at(b) })
-  return { text, type, colours, quantity, pattern: PATTERN_WORDS.find(([w]) => hasWord(s, w))?.[1] ?? 'solid', material: MATERIAL_WORDS.find(([w]) => hasWord(s, w))?.[1] ?? null }
+  // In "navy denim jeans", denim is the fabric. On its own it is also the colour.
+  if (colours.length > 1 && colours.includes('denim')) colours.splice(colours.indexOf('denim'), 1)
+  return { text, unsure, type, colours, quantity, pattern: PATTERN_WORDS.find(([w]) => hasWord(s, w))?.[1] ?? 'solid', material: MATERIAL_WORDS.find(([w]) => hasWord(s, w))?.[1] ?? null }
 }
 export const parseTyped = (text: string): TypedItem[] => text.split(/[\n,;]+|\s+and\s+(?=[a-z])/i).map((x) => x.trim()).filter(Boolean).slice(0, 300).map(parseTypedLine)
 

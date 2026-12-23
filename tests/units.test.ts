@@ -42,6 +42,12 @@ describe('typed closet', () => {
     expect(first('denim jacket').type).toBe('denimjacket')
   })
   it('reads quantities and patterns', () => { expect(first('5 white tees')).toMatchObject({ type: 'tee', quantity: 5 }); expect(first('blue striped shirt')).toMatchObject({ type: 'casualshirt', pattern: 'stripe' }) })
+  it('reads "(check)" as unsure, not as a checked pattern', () => {
+    expect(first('yellow cotton t-shirt (check)')).toMatchObject({ text: 'yellow cotton t-shirt', type: 'tee', pattern: 'solid', unsure: true })
+    expect(first('grey white checked shorts (check)')).toMatchObject({ pattern: 'check', unsure: true })
+    expect(first('blue check shirt')).toMatchObject({ pattern: 'check', unsure: false })
+  })
+  it('treats denim as fabric when a colour is given', () => { expect(first('navy denim jeans')).toMatchObject({ colours: ['navy'], material: 'denim' }); expect(first('denim jacket').colours).toEqual(['denim']) })
   it('admits what it cannot read', () => { expect(first('flurble').type).toBeNull(); expect(typedToGarment(first('flurble'), 'a', '')).toBeNull() })
 })
 describe('tags', () => {
