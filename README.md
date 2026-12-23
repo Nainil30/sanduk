@@ -112,7 +112,7 @@ flowchart LR
 - The planner against two simpler ones, on 60 made-up trips.
 - The app in a real browser: demos with no network, swaps, typed clothes, photos, labels, backup and restore.
 - Adding and labelling a photo sends nothing over the network.
-- Speed: 150 items and 7 days planned in about a second on a quiet laptop, against a 2-second target. On the same laptop when busy, it took 3 to 4 seconds.
+- Speed: 150 items and 7 days planned in about a second on a quiet laptop, against a 2-second target. On the same laptop when busy, it usually took 1 to 4 seconds and at worst 8.
 
 GitHub runs the code and browser tests after every change. The badge at the top shows the latest result.
 
