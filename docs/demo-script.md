@@ -10,7 +10,7 @@ Everything in the demos is made up, so it is safe to show. All three work with n
 
 ## If you only have a minute
 
-Play the [demo video](demo.mp4). It is also at the top of the README and has captions, so it needs no sound.
+Show the demo at the top of the README. It plays by itself and has captions, so it needs no sound. To pause it, or to show it with no internet, open `docs/demo.mp4` from this folder.
 
 ## Five-minute tour
 

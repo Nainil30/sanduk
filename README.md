@@ -6,9 +6,9 @@ A trip wardrobe planner that uses only clothes you own. Enter where you are goin
 
 It runs on your own laptop, costs nothing, and needs no account or API key.
 
-[![One-minute demo: planning a trip, swapping an item, a wedding in Pune, and a closet check](docs/demo.gif)](docs/demo.mp4)
+[![One-minute demo: planning a trip, swapping an item, a wedding in Pune, and a closet check](docs/demo.gif)](https://github.com/Nainil30/sanduk/raw/main/docs/demo.mp4)
 
-*One minute, using made-up clothes. Click it to open the video, which you can pause.*
+*One minute, using made-up clothes. [Download the video](https://github.com/Nainil30/sanduk/raw/main/docs/demo.mp4) to pause or play it offline.*
 
 **Does planning the whole trip help?** On 60 made-up trips, it packed 9.2 items on average. Choosing the best outfit for each activity separately packed 16.7, and went over the bag or shoe limit on 56 trips. The cost was a slightly lower outfit score, 89 against 92 out of 100. See [the full comparison](docs/evaluation.md).
 
