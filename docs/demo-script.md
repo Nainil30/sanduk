@@ -8,6 +8,10 @@ Everything in the demos is made up, so it is safe to show. All three work with n
 2. Open it in a private window, so your own closet does not appear.
 3. Click **See an example** once to warm it up.
 
+## If you only have a minute
+
+Play the [demo video](demo.mp4). It is also at the top of the README and has captions, so it needs no sound.
+
 ## Five-minute tour
 
 | Time | Do this | Say this |
@@ -18,11 +22,12 @@ Everything in the demos is made up, so it is safe to show. All three work with n
 | 2:30 | Open **Packing list** | "Items are reused across days, and the bulkiest ones are worn on the travel day." |
 | 3:00 | Go back and click **Wedding in Pune** | "Haldi, sangeet and the ceremony each have their own rules. Haldi clothes are not reused that evening, because turmeric stains." |
 | 4:00 | Click **Quebec in January** | "This closet has nothing warm. It says so instead of inventing a coat." |
-| 4:30 | Show the diagram in the README | "The LLM only labels photos. It never decides." |
+| 4:20 | Open http://127.0.0.1:5180/#/check/demo | "The same planner checks 45 situations and finds which one item would help most." |
+| 4:40 | Show the comparison in the README | "I measured it against simpler planners. It packs 45% fewer items than choosing each outfit separately." |
 
 ## 30 seconds
 
-I built a trip wardrobe planner that uses only clothes you own. You photograph your closet and enter a trip, and it returns daily outfits and a minimal packing list. It optimises the whole trip at once under bag, laundry, weather and dress constraints, and it can explain every choice.
+I built a trip wardrobe planner that uses only clothes you own. You photograph your closet and enter a trip, and it returns daily outfits and a minimal packing list. It optimises the whole trip at once under bag, laundry, weather and dress constraints, and it can explain every choice. On 60 simulated trips it packed 45% fewer items than choosing each outfit separately, for a 3-point lower outfit score.
 
 ## 2 minutes
 
@@ -37,11 +42,28 @@ If no outfit works, a diagnosis step finds which constraint failed, so the app c
 | Why not let an LLM choose outfits? | It can invent items, ignore limits, and answer differently each time. I needed hard constraints and tests |
 | Why beam search? | Exact search grows too fast. On a small trip, a test checks that the result is within 5% of a far wider search |
 | How do you test something subjective? | I test properties, such as no unowned items or enough warmth, not exact outfits |
+| How do you know it works? | I compared it with two simpler planners on 60 simulated trips, using the same rules and scores. It packed 9.2 items, against 16.7 and 12.6 |
+| Is that comparison fair? | Partly. The trips are simulated and the score is my own, so it shows the planner meets its goals. It does not show that people like the outfits |
+| Why is your outfit score lower? | That is the trade. It gives up 3 points out of 100 to carry 45% less. **Packing style** lets the user move that balance |
+| What did making the demo teach you? | Watching it, I saw a festive kurta paired with Western trousers. I added a small scoring penalty and a test for it |
 | What did property testing find? | A crash when a "must bring" pair of shoes met a trip with no possible outfit |
 | How do you handle uncertain weather? | 10th to 90th percentiles for temperature, plus a backup layer. Rain uses the share of wet days, because median rain is almost always zero |
 | How do you match labels to photos? | By a number printed on each image. Matching by order would mislabel everything after one skipped photo |
 | How is it private? | There is no backend. A browser policy blocks other sites, and a test checks that photos are not sent |
 | What would you do next? | Measure labelling and cutout accuracy on real photos, and learn score weights from trip feedback |
+
+## Words you may need
+
+| Term | Meaning |
+|---|---|
+| Slot | One part of one day that needs an outfit |
+| Hard rule | A test an outfit must pass, such as being warm enough |
+| Weight | How much one mark counts in the score |
+| Beam search | Going through the trip in order, keeping only the 28 best part-finished plans at each step |
+| Local search | Taking a finished plan and trying small changes, keeping those that help |
+| Greedy | Taking the best choice now without looking ahead |
+| Deterministic | The same input always gives the same answer |
+| Property test | Trying many random inputs and checking that a rule always holds |
 
 ## Trade-offs to defend
 

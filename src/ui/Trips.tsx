@@ -1,6 +1,6 @@
 import { DEMOS, demoOf, demoTrip, type Demo } from '../data/demo.ts'
 import { weekday } from '../engine/explain.ts'
-import { db, getLastBackup } from '../services/db.ts'
+import { db, getLastBackup, TODAY_ID } from '../services/db.ts'
 import { FolderNote } from './FolderNote.tsx'
 import { go, localToday, niceDate, useLive } from './hooks.ts'
 
@@ -12,7 +12,7 @@ export function Trips() {
   const backup = useLive(getLastBackup)
   if (!trips || count === undefined) return null
   const today = localToday()
-  const mine = trips.filter((t) => !demoOf(t.id))
+  const mine = trips.filter((t) => !demoOf(t.id) && t.id !== TODAY_ID)
   const next = mine.filter((t) => t.endDate >= today), past = mine.filter((t) => t.endDate < today).reverse()
   const stale = count > 0 && (!backup || Date.now() - Date.parse(backup) > 14 * 86_400_000)
   return (

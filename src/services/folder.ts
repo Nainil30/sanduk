@@ -48,5 +48,5 @@ export async function loadFolder(w: Waiting, progress: (text: string) => void): 
       await addPhoto(new File([await res.blob()], name)); await remember({ photos: [name] }); added++
     } catch (e) { problems.push(`${name}: ${e instanceof Error ? e.message : 'could not be added'}`) }
   }
-  return [w.items.length ? `Added ${w.items.length} items from your list.` : '', added ? `Added ${added} photos.` : '', ...problems].filter(Boolean).join(' ')
+  return [w.items.length ? `Added ${w.items.length} ${w.items.length === 1 ? "item" : "items"} from your list.` : '', added ? `Added ${added} ${added === 1 ? "photo" : "photos"}.` : '', ...problems].filter(Boolean).join(' ')
 }

@@ -105,6 +105,7 @@ export const Trip = z.object({
   defaultEvening: z.string(),
   bag: z.enum(['personal', 'carryon', 'carryonplus', 'checked', 'unlimited']),
   laundry: z.enum(['none', 'midtrip', 'daily']),
+  style: z.enum(['light', 'balanced', 'variety']).default('balanced'),
   shoeLimit: z.number().int().min(1).max(8),
   lockedIds: z.array(z.string()),
   bannedIds: z.array(z.string()),

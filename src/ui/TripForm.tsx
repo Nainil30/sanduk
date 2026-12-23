@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BAGS } from '../config/engine.ts'
+import { BAGS, PACKING_STYLE } from '../config/engine.ts'
 import { OCCASIONS, occasionOf } from '../data/occasions.ts'
 import { tripDates } from '../engine/need.ts'
 import { PARTS, type Place, type Trip, type TripActivity } from '../model/schema.ts'
@@ -12,7 +12,7 @@ import { go, localToday, message, niceDate, useLive } from './hooks.ts'
 
 const GROUPS = [...new Set(OCCASIONS.map((o) => o.group))]
 const LEVELS = [['', 'Usual for this'], ['1.5', 'Very casual'], ['2.5', 'Casual'], ['3.25', 'Smart casual'], ['4.25', 'Cocktail or formal'], ['5', 'Black tie or ceremonial']] as const
-const blank = (): Trip => ({ id: newId(), name: '', place: { name: '', lat: 0, lon: 0, timezone: 'UTC', country: '' }, startDate: '', endDate: '', activities: [], defaultDay: 'sightseeing', defaultEvening: 'casual-evening', bag: 'carryon', laundry: 'none', shoeLimit: 2, lockedIds: [], bannedIds: [], slotEdits: {} })
+const blank = (): Trip => ({ id: newId(), name: '', place: { name: '', lat: 0, lon: 0, timezone: 'UTC', country: '' }, startDate: '', endDate: '', activities: [], defaultDay: 'sightseeing', defaultEvening: 'casual-evening', bag: 'carryon', laundry: 'none', style: 'balanced', shoeLimit: 2, lockedIds: [], bannedIds: [], slotEdits: {} })
 
 export function TripForm({ id }: { id: string | null }) {
   const [trip, setTrip] = useState<Trip | null>(id ? null : blank)
@@ -43,6 +43,7 @@ export function TripForm({ id }: { id: string | null }) {
       {step === 2 && (
         <div className="grid gap-6">
           <div><span className="lbl">Bag</span><Chips label="Bag" value={trip.bag} onChange={(bag) => set({ bag })} options={Object.entries(BAGS).map(([k, b]) => [k as Trip['bag'], b.label] as const)} /></div>
+          <div><span className="lbl">Packing style</span><Chips label="Packing style" value={trip.style ?? 'balanced'} onChange={(style) => set({ style })} options={Object.entries(PACKING_STYLE).map(([k, s]) => [k as Trip['style'], s.label] as const)} /></div>
           <div><span className="lbl">Laundry</span><Chips label="Laundry" value={trip.laundry} onChange={(laundry) => set({ laundry })} options={[['none', 'None'], ['midtrip', 'Once, mid-trip'], ['daily', 'Any time']]} /></div>
           <div><span className="lbl">Pairs of shoes, including the pair you travel in</span><Chips label="Pairs of shoes" value={String(trip.shoeLimit)} onChange={(n) => set({ shoeLimit: Number(n) })} options={['1', '2', '3', '4'].map((n) => [n, n] as const)} /></div>
         </div>
@@ -53,23 +54,28 @@ export function TripForm({ id }: { id: string | null }) {
   )
 }
 
-function Where({ trip, set }: { trip: Trip; set: (p: Partial<Trip>) => void }) {
-  const [q, setQ] = useState(trip.place.name)
+export function PlacePicker({ label, place, onPick, onClear }: { label: string; place: string; onPick: (p: Place) => void; onClear: () => void }) {
+  const [q, setQ] = useState(place)
   const [found, setFound] = useState<(Place & { region: string })[]>([])
   const [state, setState] = useState('')
   useEffect(() => {
-    if (q.trim().length < 2 || q === trip.place.name) { setFound([]); setState(''); return }
+    if (q.trim().length < 2 || q === place) { setFound([]); setState(''); return }
     let live = true
     const t = setTimeout(() => { searchPlaces(q).then((r) => { if (live) { setFound(r); setState(r.length ? '' : 'No places found. Try the nearest city.') } }).catch((e: unknown) => { if (live) setState(message(e)) }) }, 300)
     return () => { live = false; clearTimeout(t) }
-  }, [q, trip.place.name])
+  }, [q, place])
+  return (
+    <div>
+      <Field label={label}><input className="field" value={q} autoComplete="off" placeholder="City or town" onChange={(e) => { setQ(e.target.value); if (place) onClear() }} /></Field>
+      {found.length > 0 && <ul className="border border-line rounded-md mt-1 divide-y divide-line">{found.map((p) => <li key={`${p.lat},${p.lon}`}><button className="w-full text-left px-3 py-2.5 hover:bg-ground" onClick={() => { const { region: _, ...picked } = p; void _; onPick(picked); setQ(p.name) }}><b>{p.name}</b> <span className="text-soft">{p.region}</span></button></li>)}</ul>}
+      {state && <p className="text-soft mt-1">{state}</p>}
+    </div>
+  )
+}
+function Where({ trip, set }: { trip: Trip; set: (p: Partial<Trip>) => void }) {
   return (
     <div className="grid gap-5">
-      <div>
-        <Field label="Destination"><input className="field" value={q} autoComplete="off" placeholder="City or town" onChange={(e) => { setQ(e.target.value); if (trip.place.name) set({ place: { ...trip.place, name: '' } }) }} /></Field>
-        {found.length > 0 && <ul className="border border-line rounded-md mt-1 divide-y divide-line">{found.map((p) => <li key={`${p.lat},${p.lon}`}><button className="w-full text-left px-3 py-2.5 hover:bg-ground" onClick={() => { const { region: _, ...place } = p; void _; set({ place, name: p.name }); setQ(p.name) }}><b>{p.name}</b> <span className="text-soft">{p.region}</span></button></li>)}</ul>}
-        {state && <p className="text-soft mt-1">{state}</p>}
-      </div>
+      <PlacePicker label="Destination" place={trip.place.name} onPick={(place) => set({ place, name: place.name })} onClear={() => set({ place: { ...trip.place, name: '' } })} />
       <div className="grid sm:grid-cols-2 gap-4">
         <Field label="First day"><input type="date" className="field" min={trip.id ? undefined : localToday()} value={trip.startDate} onChange={(e) => set({ startDate: e.target.value, endDate: !trip.endDate || trip.endDate < e.target.value ? e.target.value : trip.endDate })} /></Field>
         <Field label="Last day"><input type="date" className="field" min={trip.startDate} value={trip.endDate} onChange={(e) => set({ endDate: e.target.value })} /></Field>
@@ -134,4 +140,4 @@ function Doing({ trip, set, days }: { trip: Trip; set: (p: Partial<Trip>) => voi
     </div>
   )
 }
-const OccasionSelect = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => <select aria-label="Activity" className="field" value={value} onChange={(e) => onChange(e.target.value)}>{GROUPS.map((g) => <optgroup key={g} label={g}>{OCCASIONS.filter((o) => o.group === g).map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</optgroup>)}</select>
+export const OccasionSelect = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => <select aria-label="Activity" className="field" value={value} onChange={(e) => onChange(e.target.value)}>{GROUPS.map((g) => <optgroup key={g} label={g}>{OCCASIONS.filter((o) => o.group === g).map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</optgroup>)}</select>

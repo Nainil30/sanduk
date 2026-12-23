@@ -1,4 +1,5 @@
 import * as fc from 'fast-check'
+import { PACKING_STYLE } from '../src/config/engine.ts'
 import { describe, expect, it } from 'vitest'
 import { trim, generate, toItems } from '../src/engine/candidates.ts'
 import { buildSlots, slotNeed } from '../src/engine/need.ts'
@@ -17,7 +18,7 @@ const dates = ['2026-05-01', '2026-05-02', '2026-05-03', '2026-05-04']
 const world: fc.Arbitrary<PlanInput> = fc.record({
   closet: fc.array(garment, { minLength: 0, maxLength: 34 }), days: fc.integer({ min: 1, max: 4 }), low: fc.integer({ min: -15, max: 28 }), span: fc.integer({ min: 0, max: 14 }), rain: fc.constantFrom(0, 0.1, 0.3, 0.7),
   acts: fc.array(fc.record({ d: fc.nat(3), part: fc.constantFrom('morning' as const, 'day' as const, 'evening' as const), occasion: fc.constantFrom(...OCCASIONS.map((o) => o.id)), canChangeBefore: fc.boolean() }), { maxLength: 5 }),
-  bag: fc.constantFrom('personal' as const, 'carryon' as const, 'checked' as const), laundry: fc.constantFrom('none' as const, 'midtrip' as const, 'daily' as const), shoeLimit: fc.integer({ min: 1, max: 3 }), ban: fc.nat(40), lock: fc.nat(40),
+  bag: fc.constantFrom('personal' as const, 'carryon' as const, 'checked' as const), laundry: fc.constantFrom('none' as const, 'midtrip' as const, 'daily' as const), style: fc.constantFrom('light' as const, 'balanced' as const, 'variety' as const), shoeLimit: fc.integer({ min: 1, max: 3 }), ban: fc.nat(40), lock: fc.nat(40),
 }).map((r) => {
   const closet: Garment[] = r.closet.map((g, i) => makeGarment(`x${String(i).padStart(2, '0')}`, g.type, [namedColour(g.colour)], '2026-01-01', 'user', { quantity: g.quantity, status: g.status, fit: g.fit }))
   const ds = dates.slice(0, r.days)
@@ -26,7 +27,7 @@ const world: fc.Arbitrary<PlanInput> = fc.record({
   const banned = closet[r.ban]?.id, locked = closet[r.lock]?.id
   return {
     closet, profile: DEFAULT_PROFILE, weather: ds.map((d) => dayFrom(d, { low: r.low, high: r.low + r.span, rain: r.rain, uv: 4, wind: 5, source: 'forecast', spread: 2 })),
-    trip: { id: 't', name: 'T', place: { name: 'P', lat: 0, lon: 0, timezone: 'UTC', country: '' }, startDate: ds[0]!, endDate: ds[ds.length - 1]!, activities, defaultDay: 'sightseeing', defaultEvening: 'casual-evening', bag: r.bag, laundry: r.laundry, shoeLimit: r.shoeLimit, lockedIds: locked && locked !== banned ? [locked] : [], bannedIds: banned ? [banned] : [], slotEdits: {} },
+    trip: { id: 't', name: 'T', place: { name: 'P', lat: 0, lon: 0, timezone: 'UTC', country: '' }, startDate: ds[0]!, endDate: ds[ds.length - 1]!, activities, defaultDay: 'sightseeing', defaultEvening: 'casual-evening', bag: r.bag, laundry: r.laundry, style: r.style, shoeLimit: r.shoeLimit, lockedIds: locked && locked !== banned ? [locked] : [], bannedIds: banned ? [banned] : [], slotEdits: {} },
   }
 })
 
@@ -56,7 +57,7 @@ describe('solver quality', () => {
     const items = toItems(closet)
     const slots = buildSlots(input.trip).slice(0, 4)
     const cands = slots.map((slot) => trim(generate({ slot, need: slotNeed(slot, input.weather, input.profile), profile: input.profile, items, pinned: new Set(), relax: {} }), 14))
-    const limits = { shoes: 2, litres: 30, laundry: 'none' as const, days: 4, bag: 'carryon' as const }
+    const limits = { shoes: 2, litres: 30, laundry: 'none' as const, days: 4, bag: 'carryon' as const, style: PACKING_STYLE.balanced }
     const fast = beam(slots, cands, items, new Set(), limits)
     // An effectively unlimited beam visits every combination.
     const exact = beam(slots, cands, items, new Set(), limits, 100_000)

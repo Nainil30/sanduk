@@ -4,7 +4,7 @@ import { parseTypedLine, typedToGarment } from './typed.ts'
 
 /** Compact, readable scenario format used by tests and the command line. */
 export const Fixture = z.object({
-  trip: Trip.partial({ slotEdits: true, lockedIds: true, bannedIds: true }),
+  trip: Trip.partial({ style: true, slotEdits: true, lockedIds: true, bannedIds: true }),
   profile: Profile.partial().optional(),
   closet: z.array(z.string()),
   weather: z.array(z.object({ low: z.number(), high: z.number(), rain: z.number().default(0), uv: z.number().nullable().default(3), wind: z.number().default(10), source: z.enum(['forecast', 'climate', 'manual']).default('forecast'), spread: z.number().default(1.5) })),
@@ -29,7 +29,7 @@ export function fixtureToInput(raw: unknown): PlanInput {
   })
   const start = Date.parse(`${f.trip.startDate}T00:00:00Z`)
   return {
-    trip: { slotEdits: {}, lockedIds: [], bannedIds: [], ...f.trip }, profile: { ...DEFAULT_PROFILE, ...f.profile }, closet,
+    trip: { style: 'balanced', slotEdits: {}, lockedIds: [], bannedIds: [], ...f.trip }, profile: { ...DEFAULT_PROFILE, ...f.profile }, closet,
     weather: f.weather.map((w, i) => dayFrom(new Date(start + i * DAY_MS).toISOString().slice(0, 10), w)),
   }
 }

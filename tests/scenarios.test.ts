@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { CHECK_IDEAS, CHECK_OCCASIONS, CHECK_WEATHER } from '../src/data/check.ts'
+import { checkCloset, type ClosetCheck } from '../src/engine/check.ts'
+import { parseTypedLine, typedToGarment } from '../src/model/typed.ts'
 import { explain, gapText } from '../src/engine/explain.ts'
 import { makePlan } from '../src/engine/plan.ts'
 import type { Garment } from '../src/model/schema.ts'
@@ -134,4 +137,46 @@ describe('edits', () => {
     const core = (k: string): string[] => itemsOf(input, slotAt(plan, k)).filter((g) => ['base', 'bottom', 'footwear', 'full'].includes(g.slot)).map((g) => g.id)
     if (slotAt(plan, '2026-11-29:evening').outfit) expect(core('2026-11-29:evening')).toEqual(core('2026-11-29:day'))
   })
+})
+
+describe('packing style', () => {
+  it('packs fewer items when light and more when varied, and still obeys every rule', () => {
+    const count = (name: string, style: 'light' | 'balanced' | 'variety'): number => {
+      const input = load(name), at = { ...input, trip: { ...input.trip, style } }, plan = makePlan(at)
+      expect(violations(at, plan)).toEqual([])
+      return plan.packing.items.length
+    }
+    const total = (style: 'light' | 'balanced' | 'variety'): number => ['san-diego', 'us-wedding'].reduce((n, f) => n + count(f, style), 0)
+    const [light, balanced, variety] = [total('light'), total('balanced'), total('variety')]
+    expect(light).toBeLessThanOrEqual(balanced); expect(balanced).toBeLessThan(variety)
+  })
+})
+describe('closet check', () => {
+  const run = (name: string) => { const i = load(name); return checkCloset(i.closet, i.profile, CHECK_OCCASIONS, CHECK_WEATHER, CHECK_IDEAS.map((l, n) => typedToGarment(parseTypedLine(l), `idea-${n}`, '')!)) }
+  const cell = (c: ClosetCheck, o: string, w: string) => c.cells.find((x) => x.occasion === o && x.weather === w)!
+  it('answers every situation with owned items or a named fix', () => {
+    for (const name of ['san-diego', 'indian-wedding', 'impossible']) {
+      const ids = new Set(load(name).closet.map((g) => g.id)), c = run(name)
+      expect(c.cells).toHaveLength(CHECK_OCCASIONS.length * CHECK_WEATHER.length)
+      for (const x of c.cells) { expect(x.itemIds.every((i) => ids.has(i))).toBe(true); if (x.status === 'ready') expect(x.itemIds.length).toBeGreaterThan(1); else expect(x.fix).not.toBe('') }
+    }
+  })
+  it('agrees with common sense', () => {
+    expect(cell(run('san-diego'), 'sightseeing', 'mild').status).toBe('ready')
+    expect(cell(run('impossible'), 'sightseeing', 'freezing')).toMatchObject({ status: 'missing', fix: 'a winter coat or puffer jacket' })
+    expect(cell(run('indian-wedding'), 'sangeet', 'mild').status).toBe('ready')
+  })
+  it('only suggests ideas that really close a gap, and is repeatable', () => {
+    const i = load('sparse'), c = run('sparse')
+    expect(c.ideas.length).toBeGreaterThan(0)
+    const best = c.ideas[0]!, line = CHECK_IDEAS.find((l) => l.toLowerCase() === best.name.toLowerCase())!
+    const ready = (x: ClosetCheck): number => x.cells.filter((y) => y.status === 'ready').length
+    expect(ready(checkCloset([...i.closet, typedToGarment(parseTypedLine(line), 'new', '')!], i.profile, CHECK_OCCASIONS, CHECK_WEATHER, [])) - ready(c)).toBe(best.covers)
+    expect(run('sparse')).toEqual(c)
+  })
+})
+it('pairs a festive kurta with Indian bottoms when they are owned', () => {
+  const input = load('indian-wedding'), plan = makePlan(input)
+  const worn = itemsOf(input, plan.slots.find((s) => s.occasionId === 'sangeet')!)
+  if (worn.some((g) => g.slot === 'base' && g.tradition === 'indian')) expect(worn.find((g) => g.slot === 'bottom')!.tradition).toBe('indian')
 })

@@ -6,7 +6,7 @@ export const temp = (c: number, u: Units): string => (u === 'F' ? `${Math.round(
 export const tempRange = (a: number, b: number, u: Units): string => { const x = temp(a, u), y = temp(b, u); return x === y ? x : `${x.slice(0, -2)}–${y}` }
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 export const weekday = (iso: string): string => DAYS[new Date(`${iso}T00:00:00Z`).getUTCDay()]!
-const lower = (s: string): string => (/^[A-Z][a-z]/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s)
+export const lower = (s: string): string => (/^[A-Z][a-z]/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s)
 /** Occasion names, keeping proper nouns and anything the user typed. */
 const event = (s: string): string => (/^(Hindu|Indian|US|New|Flight or|Haldi|Mehndi|Sangeet|Baraat)/.test(s) ? (s.startsWith('Flight') ? 'travel' : s) : OCCASIONS.some((o) => o.label === s) ? lower(s) : s)
 const list = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]!}`)

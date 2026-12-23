@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie'
 import { z } from 'zod'
 import { DEFAULT_GEMINI_MODEL } from '../config/app.ts'
 import type { Plan } from '../engine/types.ts'
-import { DEFAULT_PROFILE, Garment, Profile, type DayWeather, type Trip } from '../model/schema.ts'
+import { DEFAULT_PROFILE, Garment, Place, Profile, type DayWeather, type Trip } from '../model/schema.ts'
 
 export interface Photo { id: string; cutout: Blob; crop: Blob; hash: string }
 export interface SavedPlan { tripId: string; plan: Plan; weather: DayWeather[]; weatherAt: string; weatherNote: string; checked: string[]; feedback: Record<string, 'worn' | 'unworn'> | null }
@@ -23,6 +23,8 @@ class SandukDb extends Dexie {
   }
 }
 export const db = new SandukDb()
+/** The Today page reuses trip planning with a one-day trip. */
+export const TODAY_ID = 'today'
 export const newId = (): string => crypto.randomUUID()
 
 export const AiSettings = z.object({ key: z.string(), model: z.string(), consent: z.boolean(), phrase: z.boolean() })
@@ -36,6 +38,7 @@ export async function getSetting<T>(key: string, schema: z.ZodType<T>, fallback:
 }
 export const setSetting = (key: string, value: unknown): Promise<string> => db.settings.put({ key, value })
 export const getProfile = (): Promise<Profile> => getSetting('profile', Profile, DEFAULT_PROFILE)
+export const getHome = (): Promise<Place | null> => getSetting('home', Place.nullable(), null)
 export const getAi = (): Promise<AiSettings> => getSetting('ai', AiSettings, DEFAULT_AI)
 export const getLastBackup = (): Promise<string | null> => getSetting('lastBackup', z.string().nullable(), null)
 

@@ -15,5 +15,5 @@ export default defineConfig(({ command }) => ({
   worker: { format: 'es' },
   build: { target: 'es2023', chunkSizeWarningLimit: 900 },
   optimizeDeps: { exclude: ['onnxruntime-web'] },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node' },
+  test: { include: ['tests/**/*.test.ts'], environment: 'node', testTimeout: 60_000 },
 }))

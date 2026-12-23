@@ -16,7 +16,9 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "e2e": "playwright test",
     "plan": "node cli/plan.ts",
-    "bench": "node cli/bench.ts"
+    "bench": "node cli/bench.ts",
+    "evaluate": "node cli/evaluate.ts",
+    "record": "node cli/record-demo.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

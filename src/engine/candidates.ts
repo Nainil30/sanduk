@@ -1,4 +1,4 @@
-import { IMPORTANCE, RAIN, SEARCH, WARMTH, WEIGHTS } from '../config/engine.ts'
+import { FESTIVE_MIX_PENALTY, IMPORTANCE, RAIN, SEARCH, WARMTH, WEIGHTS } from '../config/engine.ts'
 import type { Garment, Profile } from '../model/schema.ts'
 import { typeOf } from '../data/taxonomy.ts'
 import { harmony, hexToOklch } from './colour.ts'
@@ -112,7 +112,9 @@ export function scoreOutfit(items: readonly Item[], slot: PlanSlot, need: SlotNe
 
   const nudges = slot.occasion.rules.filter((r) => r.strength === 'nudge')
   const missed = nudges.filter((r) => !checkRule(r.check, items, slot, need)).map((r) => r.check)
-  const occasion = nudges.length === 0 ? 1 : 1 - missed.length / nudges.length
+  const bottomItem = items.find((i) => i.slot === 'bottom')
+  const mixed = slot.occasion.rules.some((r) => r.check === 'traditional' || r.check === 'festive') && bottomItem !== undefined && bottomItem.type.tradition !== 'indian'
+  const occasion = Math.max(0, (nudges.length === 0 ? 1 : 1 - missed.length / nudges.length) - (mixed ? FESTIVE_MIX_PENALTY : 0))
   const clamp = (x: number): number => Math.min(1, Math.max(0, x))
   return {
     breakdown: { colour: harmony(visibleColours(items), festive).score, pattern: patterned >= 2 ? 0.25 : 1, formality, preference: clamp(pref), comfort: clamp(comfort), warmthFit, occasion },

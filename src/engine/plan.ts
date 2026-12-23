@@ -1,4 +1,4 @@
-import { BAGS, BASICS_LITRES, RAIN, SEARCH, WARMTH } from '../config/engine.ts'
+import { BAGS, BASICS_LITRES, PACKING_STYLE, RAIN, SEARCH, WARMTH } from '../config/engine.ts'
 import { ENGINE_VERSION } from '../config/app.ts'
 import type { Garment, PlanInput } from '../model/schema.ts'
 import { cmp, generate, RELAX_STEPS, scoreOutfit, breakdownCost, importance, toItems, trim, type GenContext, type Relax } from './candidates.ts'
@@ -8,9 +8,9 @@ import { checkRule } from './rules.ts'
 import { beam, bodyVolume, sameLook, shoeSubsets, washDay, wearCost, wearLimit, soils, type Limits, type Solution } from './solver.ts'
 import type { Candidate, Fact, Gap, GapConstraint, Item, PackItem, Plan, PlannedSlot, PlanSlot, SlotNeed } from './types.ts'
 
-const usable = (g: Garment): boolean => g.status === 'available' && g.fit !== 'does-not-fit'
+export const usable = (g: Garment): boolean => g.status === 'available' && g.fit !== 'does-not-fit'
 
-interface SlotWork { slot: PlanSlot; need: SlotNeed; pinned: Set<string>; banned: Set<string>; pinProblem: boolean }
+export interface SlotWork { slot: PlanSlot; need: SlotNeed; pinned: Set<string>; banned: Set<string>; pinProblem: boolean }
 
 export function makePlan(input: PlanInput): Plan {
   const { trip, profile, weather } = input
@@ -45,7 +45,7 @@ export function makePlan(input: PlanInput): Plan {
   const basicsLitres = basics.underwear * BASICS_LITRES.underwear + basics.socks * BASICS_LITRES.socks + BASICS_LITRES.sleepwear
   const capacity = BAGS[trip.bag].litres
   const lockedShoes = items.filter((i) => trip.lockedIds.includes(i.g.id) && i.slot === 'footwear').length
-  const limits: Limits = { shoes: Math.max(trip.shoeLimit, lockedShoes), litres: Math.max(0, capacity - basicsLitres), laundry: trip.laundry, days, bag: trip.bag }
+  const limits: Limits = { shoes: Math.max(trip.shoeLimit, lockedShoes), litres: Math.max(0, capacity - basicsLitres), laundry: trip.laundry, days, bag: trip.bag, style: PACKING_STYLE[trip.style] }
   const locked = new Set(items.filter((i) => trip.lockedIds.includes(i.g.id) && i.slot !== 'basic').map((i) => i.ix))
   const run = (cands: readonly (readonly Candidate[])[], lim: Limits = limits, width?: number): Solution => { solves++; return beam(slots, cands, items, locked, lim, width) }
 
@@ -319,7 +319,7 @@ function factsFor(p: Candidate, prev: Candidate | null, at: number, picks: reado
   return f
 }
 
-function diagnose(w: SlotWork, items: readonly Item[], gen: (w: SlotWork, a: null, r: Relax) => Candidate[]): GapConstraint[] {
+export function diagnose(w: SlotWork, items: readonly Item[], gen: (w: SlotWork, a: null, r: Relax) => Candidate[]): GapConstraint[] {
   const own = (s: string): boolean => items.some((i) => i.slot === s && !w.banned.has(i.g.id))
   const missing: GapConstraint[] = []
   if (!own('full')) { if (!own('base')) missing.push('missing-top'); if (!own('bottom')) missing.push('missing-bottom') }
@@ -339,7 +339,7 @@ function diagnose(w: SlotWork, items: readonly Item[], gen: (w: SlotWork, a: nul
   return needed.length > 0 ? needed : ['combination']
 }
 
-function fixFor(c: GapConstraint, w: SlotWork, items: readonly Item[]): string {
+export function fixFor(c: GapConstraint, w: SlotWork, items: readonly Item[]): string {
   const { slot, need } = w
   const inRange = (s: string): boolean => items.some((i) => i.slot === s && i.hi >= slot.formality[0] && i.lo <= slot.formality[1])
   switch (c) {

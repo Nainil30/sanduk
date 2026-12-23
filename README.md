@@ -1,12 +1,20 @@
 # Sanduk
 
+[![Checks](https://github.com/Nainil30/sanduk/actions/workflows/check.yml/badge.svg)](https://github.com/Nainil30/sanduk/actions/workflows/check.yml)
+
 A trip wardrobe planner that uses only clothes you own. Enter where you are going and what you will do. It returns outfits for each part of each day, a short packing list that fits your bag, a reason for every choice, and an honest list of what your closet is missing.
 
 It runs on your own laptop, costs nothing, and needs no account or API key.
 
-![A plan for a four-day trip](docs/screenshot.png)
+[![One-minute demo: planning a trip, swapping an item, a wedding in Pune, and a closet check](docs/demo.gif)](docs/demo.mp4)
+
+*One minute, using made-up clothes. Click it to open the video, which you can pause.*
+
+**Does planning the whole trip help?** On 60 made-up trips, it packed 9.2 items on average. Choosing the best outfit for each activity separately packed 16.7, and went over the bag or shoe limit on 56 trips. The cost was a slightly lower outfit score, 89 against 92 out of 100. See [the full comparison](docs/evaluation.md).
 
 - **Plans the whole trip together**, so clothes get reused and the bag stays small.
+- **Works on ordinary days too.** **Today** picks an outfit for today's weather.
+- **Checks your closet.** See which events and weather your clothes cover, and which one item would help most.
 - **Explains itself.** The planner is ordinary, tested code, not an LLM.
 - **Treats Indian and Western events equally:** haldi, sangeet and temple visits sit beside weddings, hikes and work.
 - **Private.** Photos stay on your laptop unless you choose to send them.
@@ -60,11 +68,16 @@ Then:
 
 1. Click **Plan a trip** and choose the destination and dates. The app looks up the weather.
 2. Type your plans in plain words, such as `Friday 10am haldi, 7pm sangeet` or `Day 2 morning hike, nice dinner`. Check what it understood. Set a dress level if the invitation states one.
-3. Choose your bag, laundry and number of shoes, then click **Plan my outfits**.
+3. Choose your bag, packing style, laundry and number of shoes, then click **Plan my outfits**.
 4. Click any item to keep it, swap it, or leave it at home. The rest of the trip adjusts.
 5. Use **Packing list** as you pack. **Save for phone** makes one file that works offline.
 
 After the trip, say what you wore. The app favours those items next time.
+
+## Every day
+
+- **Today:** choose your place once, say what kind of day it is, and click **Pick my outfits**.
+- **Closet**, then **Check what it covers:** a grid of 9 kinds of plan in 5 kinds of weather. Choose a square to see the outfit, or what is missing. Do this before buying anything.
 
 ## How it decides
 
@@ -96,14 +109,18 @@ flowchart LR
 
 - Seven trips, including New York in winter, an Indian wedding, a hot US wedding, Utah hiking, a six-item closet, and beach clothes at -10°C.
 - 120 random closets and trips, checked for broken rules and repeatable results.
+- The planner against two simpler ones, on 60 made-up trips.
 - The app in a real browser: demos with no network, swaps, typed clothes, photos, labels, backup and restore.
 - Adding and labelling a photo sends nothing over the network.
-- Speed: 150 items and 7 days plan in about a second, against a 2-second target.
+- Speed: 150 items and 7 days planned in about a second on a quiet laptop, against a 2-second target. On the same laptop when busy, it took 3 to 4 seconds.
+
+GitHub runs the code and browser tests after every change. The badge at the top shows the latest result.
 
 ### Known weaknesses
 
 - Background removal was tested on a generated image, not real photos. White clothes on a white sheet are the hardest case.
 - Gemini's labelling accuracy has not been measured. Check labels before saving.
+- The outfit score is the app's own, so the comparison above does not show that people prefer the outfits.
 - Warmth numbers are estimates. If you feel cold, change **I usually feel** in Settings.
 - Cultural guidance is general. Families differ, so it nudges and never blocks.
 
@@ -141,6 +158,8 @@ TypeScript, React, Vite, Dexie, Zod and onnxruntime-web, tested with Vitest, fas
 | `pnpm e2e` | Browser tests, using Microsoft Edge |
 | `pnpm plan fixtures/indian-wedding.json` | Plan a sample trip in the terminal |
 | `pnpm bench` | Time the planner |
+| `pnpm evaluate` | Compare the planner with simpler ones. Takes about a minute |
+| `pnpm record` | Record the demo video again. Run `pnpm build` first |
 
 | Folder | Holds |
 |---|---|

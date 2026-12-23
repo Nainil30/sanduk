@@ -3,7 +3,7 @@ import type { Trip } from '../model/schema.ts'
 import { cmp } from './candidates.ts'
 import type { Candidate, Item, PlanSlot } from './types.ts'
 
-export interface Limits { shoes: number; litres: number; laundry: Trip['laundry']; days: number; bag: Trip['bag']; ignoreChange?: boolean }
+export interface Limits { shoes: number; litres: number; laundry: Trip['laundry']; days: number; bag: Trip['bag']; style: { items: number; repeats: number }; ignoreChange?: boolean }
 export interface Solution { picks: (Candidate | null)[]; packed: Set<number>; cost: number }
 
 interface State {
@@ -41,8 +41,8 @@ export function bodyVolume(outfit: Candidate | null, packed: Iterable<Item>): nu
   return v + coat
 }
 
-function itemCost(i: Item, bag: Trip['bag']): number {
-  return BAG_TIGHTNESS[bag] * (TRIP_COST.perItem * (i.slot === 'accessory' || i.slot === 'under' ? 0.4 : i.slot === 'jewellery' || i.slot === 'drape' ? 0.2 : 1) + TRIP_COST.perLitre * i.g.bulk + (i.slot === 'footwear' ? TRIP_COST.perShoe : 0))
+function itemCost(i: Item, l: Limits): number {
+  return l.style.items * BAG_TIGHTNESS[l.bag] * (TRIP_COST.perItem * (i.slot === 'accessory' || i.slot === 'under' ? 0.4 : i.slot === 'jewellery' || i.slot === 'drape' ? 0.2 : 1) + TRIP_COST.perLitre * i.g.bulk + (i.slot === 'footwear' ? TRIP_COST.perShoe : 0))
 }
 
 export function beam(slots: readonly PlanSlot[], cands: readonly (readonly Candidate[])[], items: readonly Item[], locked: ReadonlySet<number>, limits: Limits, width = SEARCH.beamWidth): Solution {
@@ -66,7 +66,7 @@ export function beam(slots: readonly PlanSlot[], cands: readonly (readonly Candi
         const linked = !slot.canChangeBefore && !newDay && !limits.ignoreChange
         if (linked && prev && !(sameLook(prev, c) && prev.shoe === c.shoe)) continue
         for (const i of c.items) {
-          if (!st.packed.has(i.ix)) { cost += itemCost(i, limits.bag); volume += i.g.bulk; if (i.slot === 'footwear') shoes++ }
+          if (!st.packed.has(i.ix)) { cost += itemCost(i, limits); volume += i.g.bulk; if (i.slot === 'footwear') shoes++ }
           const today = st.lastDay.get(i.ix) === slot.dayIndex
           if (today) { if (st.sweaty.has(i.ix) && !linked && i.g.quantity === 1) { ok = false; break } } else if ((worn.get(i.ix) ?? 0) + wearCost(i, slot) > wearLimit(i)) { ok = false; break }
         }
@@ -79,10 +79,10 @@ export function beam(slots: readonly PlanSlot[], cands: readonly (readonly Candi
           if (prev.outer !== c.outer && prev.outer && c.outer) cost += 0.4
           if (prev.mid !== c.mid && prev.mid && c.mid) cost += 0.4
         }
-        if (slot.part === 'evening' && st.lastEvening && sameLook(st.lastEvening, c)) cost += TRIP_COST.sameEveningLook
+        if (slot.part === 'evening' && st.lastEvening && sameLook(st.lastEvening, c)) cost += TRIP_COST.sameEveningLook * limits.style.repeats
         const topItem = c.top ?? c.full
-        if (topItem && st.lastDay.get(topItem.ix) === slot.dayIndex - 1) cost += topItem.g.quantity > 1 ? 0.2 : TRIP_COST.sameTopNextDay
-        if (newDay && prev && sameLook(prev, c)) cost += TRIP_COST.sameLookNextDay
+        if (topItem && st.lastDay.get(topItem.ix) === slot.dayIndex - 1) cost += (topItem.g.quantity > 1 ? 0.2 : TRIP_COST.sameTopNextDay) * limits.style.repeats
+        if (newDay && prev && sameLook(prev, c)) cost += TRIP_COST.sameLookNextDay * limits.style.repeats
         next.push({ from: st, pick: c, cost, volume, shoes, key: st.key + '/' + c.key })
       }
       next.push({ from: st, pick: null, cost: st.cost + TRIP_COST.empty, volume: st.volume, shoes: st.shoes, key: st.key + '/' })
@@ -133,7 +133,7 @@ export function shoeSubsets(cands: readonly (readonly Candidate[])[], locked: Re
     if (scored.length > 4000) return
     if (chosen.length > 0 || room <= 0) {
       const all = [...lockedShoes, ...chosen]
-      const cost = bestCost.reduce((s, m) => s + Math.min(TRIP_COST.empty, ...all.map((ix) => m.get(ix) ?? TRIP_COST.empty)), 0) + chosen.reduce((s, ix) => s + itemCost(items[ix]!, limits.bag), 0)
+      const cost = bestCost.reduce((s, m) => s + Math.min(TRIP_COST.empty, ...all.map((ix) => m.get(ix) ?? TRIP_COST.empty)), 0) + chosen.reduce((s, ix) => s + itemCost(items[ix]!, limits), 0)
       scored.push({ set: all, cost })
     }
     if (chosen.length >= room) return

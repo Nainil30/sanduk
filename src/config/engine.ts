@@ -38,6 +38,9 @@ export const WEIGHTS = {
   occasion: 2.6,
 }
 
+/** At a festive Indian event, Western trousers lose this much of the occasion mark. A nudge, never a block. */
+export const FESTIVE_MIX_PENALTY = 0.3
+
 export const TRIP_COST = {
   perItem: 1.3,
   perLitre: 0.12,
@@ -49,6 +52,13 @@ export const TRIP_COST = {
   compromise: 40,
   empty: 400,
 }
+
+/** Chosen per trip. Multiplies the cost of packing an item and of repeating a look. */
+export const PACKING_STYLE = {
+  light: { label: 'Pack light', items: 2.2, repeats: 0.4 },
+  balanced: { label: 'Balanced', items: 1, repeats: 1 },
+  variety: { label: 'More variety', items: 0.2, repeats: 3 },
+} as const
 
 /** Some moments matter more than saving a shirt's worth of space. Multiplies the outfit's cost. */
 export const IMPORTANCE: Readonly<Record<string, number>> = { Celebrations: 2.4, 'nice-dinner': 2, nye: 2.6, work: 1.5, party: 1.4 }
