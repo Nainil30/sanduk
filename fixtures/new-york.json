@@ -1,0 +1,115 @@
+{
+ "trip": {
+  "defaultDay": "sightseeing",
+  "defaultEvening": "casual-evening",
+  "bag": "carryon",
+  "laundry": "none",
+  "shoeLimit": 2,
+  "id": "ny",
+  "name": "New York",
+  "place": {
+   "name": "New York",
+   "lat": 40.71,
+   "lon": -74.01,
+   "timezone": "America/New_York",
+   "country": "United States"
+  },
+  "startDate": "2026-12-29",
+  "endDate": "2027-01-04",
+  "activities": [
+   {
+    "id": "2026-12-31-evening",
+    "date": "2026-12-31",
+    "part": "evening",
+    "occasion": "nye",
+    "label": "New Year's Eve dinner",
+    "dressLevel": null,
+    "canChangeBefore": true
+   },
+   {
+    "id": "2027-01-02-day",
+    "date": "2027-01-02",
+    "part": "day",
+    "occasion": "museum",
+    "label": "Museum",
+    "dressLevel": null,
+    "canChangeBefore": true
+   }
+  ]
+ },
+ "closet": [
+  "white tee",
+  "grey tee",
+  "navy tee",
+  "black tee",
+  "olive long sleeve tee",
+  "light blue oxford shirt",
+  "white linen shirt",
+  "blue checked flannel shirt",
+  "navy polo",
+  "grey sports top",
+  "navy light sweater",
+  "grey hoodie",
+  "navy blazer",
+  "olive light jacket",
+  "denim jacket",
+  "dark blue jeans",
+  "beige chinos",
+  "navy chinos",
+  "khaki shorts",
+  "black joggers",
+  "white sneakers",
+  "black running shoes",
+  "grey trail shoes",
+  "brown loafers",
+  "brown sandals",
+  "brown belt",
+  "black sunglasses",
+  "navy cap",
+  "black umbrella",
+  "black wool coat",
+  "black puffer jacket",
+  "grey thick sweater",
+  "navy fleece",
+  "black thermal top",
+  "black thermal bottoms",
+  "black chelsea boots",
+  "grey beanie",
+  "black gloves",
+  "charcoal scarf",
+  "white dress shirt",
+  "charcoal dress trousers",
+  "maroon sweater"
+ ],
+ "weather": [
+  {
+   "low": -4,
+   "high": 3
+  },
+  {
+   "low": -3,
+   "high": 4
+  },
+  {
+   "low": -5,
+   "high": 2
+  },
+  {
+   "low": -4,
+   "high": 3
+  },
+  {
+   "low": -2,
+   "high": 5,
+   "rain": 0.25
+  },
+  {
+   "low": -3,
+   "high": 4
+  },
+  {
+   "low": -4,
+   "high": 3
+  }
+ ]
+}

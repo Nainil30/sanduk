@@ -1,0 +1,95 @@
+{
+ "trip": {
+  "defaultDay": "sightseeing",
+  "defaultEvening": "casual-evening",
+  "bag": "carryon",
+  "laundry": "none",
+  "shoeLimit": 2,
+  "id": "uw",
+  "name": "Austin wedding",
+  "place": {
+   "name": "Austin",
+   "lat": 30.27,
+   "lon": -97.74,
+   "timezone": "America/Chicago",
+   "country": "United States"
+  },
+  "startDate": "2026-07-10",
+  "endDate": "2026-07-12",
+  "activities": [
+   {
+    "id": "2026-07-10-evening",
+    "date": "2026-07-10",
+    "part": "evening",
+    "occasion": "rehearsal",
+    "label": "Welcome dinner",
+    "dressLevel": null,
+    "canChangeBefore": true
+   },
+   {
+    "id": "2026-07-11-evening",
+    "date": "2026-07-11",
+    "part": "evening",
+    "occasion": "us-wedding",
+    "label": "Wedding, cocktail attire",
+    "dressLevel": 4.25,
+    "canChangeBefore": true
+   }
+  ]
+ },
+ "closet": [
+  "white tee",
+  "grey tee",
+  "navy tee",
+  "black tee",
+  "olive long sleeve tee",
+  "light blue oxford shirt",
+  "white linen shirt",
+  "blue checked flannel shirt",
+  "navy polo",
+  "grey sports top",
+  "navy light sweater",
+  "grey hoodie",
+  "navy blazer",
+  "olive light jacket",
+  "denim jacket",
+  "dark blue jeans",
+  "beige chinos",
+  "navy chinos",
+  "khaki shorts",
+  "black joggers",
+  "white sneakers",
+  "black running shoes",
+  "grey trail shoes",
+  "brown loafers",
+  "brown sandals",
+  "brown belt",
+  "black sunglasses",
+  "navy cap",
+  "black umbrella",
+  "charcoal suit jacket",
+  "charcoal dress trousers",
+  "white dress shirt",
+  "black dress shoes",
+  "navy tie",
+  "light blue dress shirt",
+  "white shorts"
+ ],
+ "weather": [
+  {
+   "low": 25,
+   "high": 37,
+   "uv": 9
+  },
+  {
+   "low": 25,
+   "high": 38,
+   "uv": 9
+  },
+  {
+   "low": 25,
+   "high": 37,
+   "uv": 9
+  }
+ ]
+}

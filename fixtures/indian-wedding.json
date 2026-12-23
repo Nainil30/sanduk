@@ -1,0 +1,97 @@
+{
+ "trip": {
+  "defaultDay": "sightseeing",
+  "defaultEvening": "casual-evening",
+  "bag": "checked",
+  "laundry": "none",
+  "shoeLimit": 3,
+  "id": "iw",
+  "name": "Wedding in Pune",
+  "place": {
+   "name": "Pune",
+   "lat": 18.52,
+   "lon": 73.86,
+   "timezone": "Asia/Kolkata",
+   "country": "India"
+  },
+  "startDate": "2027-02-05",
+  "endDate": "2027-02-07",
+  "activities": [
+   {
+    "id": "2027-02-05-day",
+    "date": "2027-02-05",
+    "part": "day",
+    "occasion": "haldi",
+    "label": "",
+    "dressLevel": null,
+    "canChangeBefore": true
+   },
+   {
+    "id": "2027-02-05-evening",
+    "date": "2027-02-05",
+    "part": "evening",
+    "occasion": "sangeet",
+    "label": "",
+    "dressLevel": null,
+    "canChangeBefore": true
+   },
+   {
+    "id": "2027-02-06-morning",
+    "date": "2027-02-06",
+    "part": "morning",
+    "occasion": "hindu-ceremony",
+    "label": "",
+    "dressLevel": null,
+    "canChangeBefore": true
+   },
+   {
+    "id": "2027-02-06-evening",
+    "date": "2027-02-06",
+    "part": "evening",
+    "occasion": "indian-reception",
+    "label": "",
+    "dressLevel": null,
+    "canChangeBefore": true
+   }
+  ]
+ },
+ "closet": [
+  "yellow cotton kurta",
+  "white pajama",
+  "cream churidar",
+  "maroon festive kurta",
+  "teal silk kurta",
+  "gold nehru jacket",
+  "navy bandhgala",
+  "cream sherwani",
+  "red safa",
+  "gold mojari",
+  "tan kolhapuri chappal",
+  "white dress shirt",
+  "black dress trousers",
+  "white tee",
+  "blue linen shirt",
+  "beige chinos",
+  "white sneakers",
+  "black dress shoes",
+  "black sunglasses",
+  "gold dupatta"
+ ],
+ "weather": [
+  {
+   "low": 14,
+   "high": 31,
+   "uv": 8
+  },
+  {
+   "low": 14,
+   "high": 31,
+   "uv": 8
+  },
+  {
+   "low": 15,
+   "high": 32,
+   "uv": 8
+  }
+ ]
+}

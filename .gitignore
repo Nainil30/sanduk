@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+.env*
+# Personal data: never commit
+/my-data/
+/photos/
+/backups/
+sanduk-backup-*.zip
+*.heic
+*.HEIC
+*.jpg
+*.jpeg

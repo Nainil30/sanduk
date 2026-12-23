@@ -1,0 +1,116 @@
+import { expect, test, type Page, type Request } from '@playwright/test'
+
+/** Weather is faked so the tests do not depend on the network. */
+async function setup(page: Page): Promise<{ sent: Request[]; errors: string[] }> {
+  const sent: Request[] = [], errors: string[] = []
+  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1:5180') && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) sent.push(r) })
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => { if (m.type() === 'error' && !m.location().url.endsWith('/icon.svg')) errors.push(`${m.text()} ${m.location().url}`) })
+  await page.route('https://geocoding-api.open-meteo.com/**', (r) => r.fulfill({ json: { results: [{ name: 'Lisbon', latitude: 38.7, longitude: -9.1, timezone: 'Europe/Lisbon', country: 'Portugal', admin1: 'Lisbon' }] } }))
+  const hours = (url: string) => {
+    const q = new URL(url).searchParams, time: string[] = []
+    for (let t = Date.parse(`${q.get('start_date')}T00:00:00Z`); t <= Date.parse(`${q.get('end_date')}T00:00:00Z`); t += 86_400_000) for (let h = 0; h < 24; h++) time.push(`${new Date(t).toISOString().slice(0, 10)}T${String(h).padStart(2, '0')}:00`)
+    const fill = (f: (h: number) => number) => time.map((_, i) => f(i % 24))
+    return { hourly: { time, apparent_temperature: fill((h) => 12 + 7 * Math.sin((Math.PI * Math.max(0, h - 6)) / 17)), precipitation_probability: fill(() => 5), precipitation: fill(() => 0), wind_speed_10m: fill(() => 9), uv_index: fill((h) => (h > 9 && h < 16 ? 4 : 0)) } }
+  }
+  await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: hours(r.request().url()) }))
+  await page.route('https://archive-api.open-meteo.com/**', (r) => r.fulfill({ json: hours(r.request().url()) }))
+  return { sent, errors }
+}
+const day = (n: number): string => { const d = new Date(Date.now() + n * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+
+test('example trip gives four days, a packing list, and works offline afterwards', async ({ page, context }) => {
+  const { errors } = await setup(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'See an example' }).click()
+  await expect(page.getByRole('tab')).toHaveCount(4)
+  await expect(page.getByRole('heading', { name: 'Day: Beach walk' })).toBeVisible()
+  await page.getByRole('tab').nth(2).click()
+  const hike = page.getByRole('region', { name: 'Morning: Torrey Pines hike' })
+  await expect(hike.getByRole('button', { name: /trail shoes/i }).first()).toBeVisible()
+  await context.setOffline(true)
+  await page.getByRole('link', { name: 'Packing list' }).click()
+  await page.getByRole('checkbox').first().click()
+  await expect(page.getByText(/^1 of \d+ packed/)).toBeVisible()
+  await page.getByRole('link', { name: 'Back to outfits' }).click()
+  await expect(page.getByRole('tab')).toHaveCount(4)
+  expect(errors).toEqual([])
+})
+
+test('swapping an item keeps the rest of the trip valid', async ({ page }) => {
+  await setup(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'See an example' }).click()
+  const slot = page.getByRole('region', { name: 'Day: Beach walk' })
+  await slot.locator('.piece').filter({ hasText: /chinos|jeans|joggers|shorts/i }).first().click()
+  await slot.getByRole('button', { name: 'Swap it' }).click()
+  await slot.getByRole('button', { name: /beige chinos/i }).click()
+  await expect(slot.locator('.piece').filter({ hasText: /beige chinos/i }).getByText('Kept')).toBeVisible()
+  await expect(page.getByText(/Updated:|Nothing else changed/)).toBeVisible()
+})
+
+test('typed closet to a plan for a new trip', async ({ page }) => {
+  const { errors } = await setup(page)
+  await page.goto('/#/closet/type')
+  await page.getByLabel('Your clothes').fill('navy chinos, white sneakers, olive sweater\n3 white tees\nblue jeans, light blue oxford shirt, brown loafers\nnavy blazer, tan light jacket, grey sports top, grey hiking shoes, black joggers')
+  await page.getByRole('button', { name: 'Read my list' }).click()
+  await page.getByRole('button', { name: 'Add 12 items' }).click()
+  await expect(page.getByText('12 items')).toBeVisible()
+  await page.goto('/#/trip/new')
+  await page.getByLabel('Destination').fill('Lisbon')
+  await page.getByRole('button', { name: /Lisbon Lisbon, Portugal/ }).click()
+  await page.getByLabel('First day').fill(day(40))
+  await page.getByLabel('Last day').fill(day(42))
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByLabel('Paste or type your plans').fill('Day 2 morning hike, nice dinner')
+  await page.getByRole('button', { name: 'Read my plans' }).click()
+  await expect(page.getByText('Added 2 activities')).toBeVisible()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Plan my outfits' }).click()
+  await expect(page.getByRole('tab')).toHaveCount(3)
+  await expect(page.getByText(/estimate/).first()).toBeVisible()
+  await page.getByRole('tab').nth(1).click()
+  await expect(page.getByRole('heading', { name: /nice dinner/i })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('photo to labelled garment, with no image leaving the laptop, then backup and restore', async ({ page }) => {
+  const { sent, errors } = await setup(page)
+  await page.goto('/#/closet/photos')
+  const png = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(900, 1100), x = c.getContext('2d')!
+    x.fillStyle = '#e9e6df'; x.fillRect(0, 0, 900, 1100)
+    x.fillStyle = '#232f4f'; x.fill(new Path2D('M306 160 L170 240 L80 420 L200 480 L245 410 L245 930 L655 930 L655 410 L700 480 L820 420 L730 240 L594 160 Q450 290 306 160Z'))
+    const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())
+    let s = ''; for (const v of b) s += String.fromCharCode(v)
+    return btoa(s)
+  })
+  await page.locator('input[type=file]').setInputFiles([{ name: 'IMG_2041.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }, { name: 'notes.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not a photo') }])
+  await expect(page.getByText('This file could not be opened as a photo.')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText('1 photo needs a type.')).toBeVisible()
+  await expect(page.getByText(/background kept/)).toHaveCount(0)
+  await page.getByRole('link', { name: 'Label with the Gemini app' }).click()
+  const zip = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download 1 numbered copy' }).click()
+  expect((await zip).suggestedFilename()).toBe('sanduk-for-gemini.zip')
+  await page.getByLabel("Gemini's answer").fill('```json\n[{"file":"item-001","type":"tee","name":"Navy cotton tee","colours":[{"name":"navy","hex":"#232f4f","share":1}],"pattern":"solid","material":"cotton","formality":2,"confidence":0.97}]\n```')
+  await page.getByRole('button', { name: 'Save 1 label' }).click()
+  await page.getByRole('link', { name: 'See your closet' }).click()
+  await expect(page.getByText('Navy cotton tee')).toBeVisible()
+  await page.goto('/#/settings')
+  const saved = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Save a backup' }).click()
+  const path = await (await saved).path()
+  page.on('dialog', (d) => void d.accept())
+  await page.getByRole('button', { name: 'Delete everything' }).click()
+  await expect(page.getByRole('heading', { name: 'What should I pack?' })).toBeVisible()
+  await page.goto('/#/closet')
+  await expect(page.getByText('Nothing here yet.')).toBeVisible()
+  await page.goto('/#/settings')
+  await page.locator('input[type=file]').setInputFiles(path)
+  await expect(page.getByText('Restored 1 items and 0 trips.')).toBeVisible()
+  await page.goto('/#/closet')
+  await expect(page.getByRole('img', { name: 'navy t-shirt' })).toBeVisible()
+  expect(sent.map((r) => r.url())).toEqual([])
+  expect(errors).toEqual([])
+})

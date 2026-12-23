@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [{ "name": "sanduk", "runtimeExecutable": "fnm", "runtimeArgs": ["exec", "--using=26", "node", "node_modules/vite/bin/vite.js", "preview"], "port": 5180 }] }

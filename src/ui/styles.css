@@ -1,0 +1,34 @@
+@import "tailwindcss";
+@theme {
+  --font-display: "Sitka Heading", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --color-paper: var(--paper); --color-ground: var(--ground); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-accent: var(--accent); --color-onaccent: var(--onaccent); --color-warn: var(--warn); --color-warnbg: var(--warnbg);
+}
+:root { color-scheme: light; --paper: #fbfcfb; --ground: #eef1ef; --ink: #17211f; --soft: #56635f; --line: #d5dcd8; --accent: #17544a; --onaccent: #ffffff; --warn: #7a3e06; --warnbg: #fcefdc; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --paper: #121716; --ground: #232b29; --ink: #eaf0ed; --soft: #a3b1ac; --line: #35403d; --accent: #8fd0bf; --onaccent: #0d211c; --warn: #f3c48a; --warnbg: #38291a; } }
+@layer base {
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+  h2 { font-size: 1.5rem; } h3 { font-size: 1.15rem; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button, a, label:has(input) { touch-action: manipulation; } button { cursor: pointer; }
+}
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem 1.05rem; border-radius: 6px; border: 1px solid var(--line); background: transparent; font-weight: 600; font-size: .95rem; }
+  .btn:hover { border-color: var(--ink); } .btn:disabled { opacity: .5; cursor: default; }
+  .btn-main { background: var(--accent); color: var(--onaccent); border-color: var(--accent); } .btn-main:hover { filter: brightness(1.08); border-color: var(--accent); }
+  .btn-text { min-height: 40px; padding: .25rem .1rem; font-weight: 600; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); } .btn-text:hover { text-decoration-color: currentColor; }
+  .field { width: 100%; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font-size: 1rem; }
+  .lbl { display: block; font-weight: 600; font-size: .92rem; margin-bottom: .3rem; }
+  .chip { display: inline-flex; align-items: center; min-height: 40px; padding: .3rem .85rem; border: 1px solid var(--line); border-radius: 6px; font-size: .92rem; background: var(--paper); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); } .chip:hover { border-color: var(--ink); }
+  .note { padding: .8rem 1rem; border-radius: 6px; background: var(--ground); } .note-warn { background: var(--warnbg); color: var(--warn); }
+  .art { display: block; width: 100%; height: 100%; } .art svg, .art img { width: 100%; height: 100%; object-fit: contain; }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: .5rem; background: var(--ground); border-radius: 10px; padding: 1rem; align-items: end; }
+  .piece { text-align: center; border-radius: 8px; padding: .35rem; } .piece:hover, .piece[aria-expanded="true"] { background: var(--paper); }
+  .piece .pic { height: 132px; } .piece.small .pic { height: 78px; }
+  .prose-guide h2 { margin-top: 2.2rem; margin-bottom: .5rem; } .prose-guide p, .prose-guide li { max-width: 66ch; } .prose-guide ul, .prose-guide ol { padding-left: 1.3rem; display: grid; gap: .4rem; } .prose-guide ul { list-style: disc; } .prose-guide ol { list-style: decimal; }
+}
+@media (prefers-reduced-motion: no-preference) { .piece, .btn, .chip { transition: background-color .12s, border-color .12s; } }
+@media print { nav, .noprint { display: none !important; } body { background: #fff; color: #000; } .board { background: none; border: 1px solid #ccc; break-inside: avoid; } }

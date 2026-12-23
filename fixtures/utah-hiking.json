@@ -1,0 +1,105 @@
+{
+ "trip": {
+  "defaultDay": "hike",
+  "defaultEvening": "casual-evening",
+  "bag": "unlimited",
+  "laundry": "none",
+  "shoeLimit": 2,
+  "id": "ut",
+  "name": "Utah road trip",
+  "place": {
+   "name": "Moab",
+   "lat": 38.57,
+   "lon": -109.55,
+   "timezone": "America/Denver",
+   "country": "United States"
+  },
+  "startDate": "2027-03-15",
+  "endDate": "2027-03-19",
+  "activities": [
+   {
+    "id": "2027-03-15-day",
+    "date": "2027-03-15",
+    "part": "day",
+    "occasion": "roadtrip",
+    "label": "",
+    "dressLevel": null,
+    "canChangeBefore": true
+   },
+   {
+    "id": "2027-03-19-day",
+    "date": "2027-03-19",
+    "part": "day",
+    "occasion": "roadtrip",
+    "label": "",
+    "dressLevel": null,
+    "canChangeBefore": true
+   }
+  ]
+ },
+ "closet": [
+  "white tee",
+  "grey tee",
+  "navy tee",
+  "black tee",
+  "olive long sleeve tee",
+  "light blue oxford shirt",
+  "white linen shirt",
+  "blue checked flannel shirt",
+  "navy polo",
+  "grey sports top",
+  "navy light sweater",
+  "grey hoodie",
+  "navy blazer",
+  "olive light jacket",
+  "denim jacket",
+  "dark blue jeans",
+  "beige chinos",
+  "navy chinos",
+  "khaki shorts",
+  "black joggers",
+  "white sneakers",
+  "black running shoes",
+  "grey trail shoes",
+  "brown loafers",
+  "brown sandals",
+  "brown belt",
+  "black sunglasses",
+  "navy cap",
+  "black umbrella",
+  "blue sports top",
+  "black sports top",
+  "orange running top",
+  "navy fleece",
+  "khaki hiking pants",
+  "black hiking pants",
+  "black rain jacket",
+  "grey thermal top",
+  "brown hiking boots",
+  "grey beanie",
+  "black puffer jacket"
+ ],
+ "weather": [
+  {
+   "low": 2,
+   "high": 16
+  },
+  {
+   "low": 1,
+   "high": 17
+  },
+  {
+   "low": 3,
+   "high": 18,
+   "rain": 0.25
+  },
+  {
+   "low": 2,
+   "high": 15
+  },
+  {
+   "low": 2,
+   "high": 16
+  }
+ ]
+}

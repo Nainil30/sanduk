@@ -1,0 +1,109 @@
+{
+ "trip": {
+  "defaultDay": "sightseeing",
+  "defaultEvening": "casual-evening",
+  "bag": "carryon",
+  "laundry": "none",
+  "shoeLimit": 2,
+  "id": "sd",
+  "name": "San Diego",
+  "place": {
+   "name": "San Diego",
+   "lat": 32.72,
+   "lon": -117.16,
+   "timezone": "America/Los_Angeles",
+   "country": "United States"
+  },
+  "startDate": "2026-11-27",
+  "endDate": "2026-11-30",
+  "activities": [
+   {
+    "id": "2026-11-27-day",
+    "date": "2026-11-27",
+    "part": "day",
+    "occasion": "beach",
+    "label": "Beach walk",
+    "dressLevel": null,
+    "canChangeBefore": true
+   },
+   {
+    "id": "2026-11-28-day",
+    "date": "2026-11-28",
+    "part": "day",
+    "occasion": "zoo",
+    "label": "San Diego Zoo",
+    "dressLevel": null,
+    "canChangeBefore": true
+   },
+   {
+    "id": "2026-11-29-morning",
+    "date": "2026-11-29",
+    "part": "morning",
+    "occasion": "hike",
+    "label": "Torrey Pines hike",
+    "dressLevel": null,
+    "canChangeBefore": true
+   },
+   {
+    "id": "2026-11-29-evening",
+    "date": "2026-11-29",
+    "part": "evening",
+    "occasion": "nice-dinner",
+    "label": "Nice dinner",
+    "dressLevel": null,
+    "canChangeBefore": true
+   }
+  ]
+ },
+ "closet": [
+  "white tee",
+  "grey tee",
+  "navy tee",
+  "black tee",
+  "olive long sleeve tee",
+  "light blue oxford shirt",
+  "white linen shirt",
+  "blue checked flannel shirt",
+  "navy polo",
+  "grey sports top",
+  "navy light sweater",
+  "grey hoodie",
+  "navy blazer",
+  "olive light jacket",
+  "denim jacket",
+  "dark blue jeans",
+  "beige chinos",
+  "navy chinos",
+  "khaki shorts",
+  "black joggers",
+  "white sneakers",
+  "black running shoes",
+  "grey trail shoes",
+  "brown loafers",
+  "brown sandals",
+  "brown belt",
+  "black sunglasses",
+  "navy cap",
+  "black umbrella"
+ ],
+ "weather": [
+  {
+   "low": 11,
+   "high": 19
+  },
+  {
+   "low": 11,
+   "high": 20,
+   "rain": 0.05
+  },
+  {
+   "low": 10,
+   "high": 18,
+   "rain": 0.1
+  },
+  {
+   "low": 11,
+   "high": 19
+  }
+ ]
+}

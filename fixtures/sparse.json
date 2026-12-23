@@ -1,0 +1,56 @@
+{
+ "trip": {
+  "defaultDay": "sightseeing",
+  "defaultEvening": "casual-evening",
+  "bag": "carryon",
+  "laundry": "none",
+  "shoeLimit": 2,
+  "id": "sp",
+  "name": "Seattle",
+  "place": {
+   "name": "Seattle",
+   "lat": 47.6,
+   "lon": -122.33,
+   "timezone": "America/Los_Angeles",
+   "country": "United States"
+  },
+  "startDate": "2026-11-13",
+  "endDate": "2026-11-15",
+  "activities": [
+   {
+    "id": "2026-11-14-evening",
+    "date": "2026-11-14",
+    "part": "evening",
+    "occasion": "nice-dinner",
+    "label": "",
+    "dressLevel": null,
+    "canChangeBefore": true
+   }
+  ]
+ },
+ "closet": [
+  "white tee",
+  "grey tee",
+  "blue jeans",
+  "grey hoodie",
+  "white sneakers",
+  "navy cap"
+ ],
+ "weather": [
+  {
+   "low": 5,
+   "high": 10,
+   "rain": 0.8
+  },
+  {
+   "low": 4,
+   "high": 9,
+   "rain": 0.7
+  },
+  {
+   "low": 5,
+   "high": 10,
+   "rain": 0.6
+  }
+ ]
+}
