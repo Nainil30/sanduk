@@ -65,6 +65,10 @@ If no outfit works, a diagnosis step finds which constraint failed, so the app c
 | Deterministic | The same input always gives the same answer |
 | Property test | Trying many random inputs and checking that a rule always holds |
 
+## If they ask about daily use
+
+Open **Work**. "I repeat outfits on a cycle, so I built that in. Each look returns after 12 workdays, on a different weekday. The planner picks looks that work on both days, and keeps washing and ironing low." It uses your own closet, so add some made-up clothes first if you are in a private window.
+
 ## Trade-offs to defend
 
 - Local storage is private but needs backups.

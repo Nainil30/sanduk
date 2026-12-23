@@ -85,3 +85,20 @@ export const BAGS = {
 } as const
 
 export const BASICS_LITRES = { underwear: 0.12, socks: 0.12, sleepwear: 0.9 }
+
+/** The repeating work rotation. */
+export const ROTA = {
+  /** Workdays before a look returns. 12 is two weeks and two weekdays: Monday of week 1 comes back on Wednesday of week 3. */
+  gap: 12,
+  days: 20,
+  /** From leaving home to getting back. */
+  hours: [8, 18] as const,
+  /** The same top waits this many workdays, even with different trousers. */
+  topRestDays: 4,
+  looksPerDay: 45,
+  looksPerTop: 4,
+  rounds: 8,
+  cost: { perItem: 0.5, wash: 0.35, iron: 0.35, sameLookSooner: 8, sameTopSoon: 1.5, sameBottomNextDay: 0.6, midweekWash: 6, brokenRepeat: 6, perMissingWarmth: 12 },
+  /** Garments most people iron after washing. */
+  ironTypes: ['dressshirt', 'casualshirt', 'chinos', 'dresstrousers', 'kurta', 'festivekurta'] as readonly string[],
+}

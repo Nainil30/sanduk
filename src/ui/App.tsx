@@ -10,8 +10,9 @@ import { Settings } from './Settings.tsx'
 import { Today } from './Today.tsx'
 import { TripForm } from './TripForm.tsx'
 import { Trips } from './Trips.tsx'
+import { Work } from './Work.tsx'
 
-const NAV = [['', 'Trips'], ['today', 'Today'], ['closet', 'Closet'], ['guide', 'Guide'], ['settings', 'Settings']] as const
+const NAV = [['', 'Trips'], ['today', 'Today'], ['work', 'Work'], ['closet', 'Closet'], ['guide', 'Guide'], ['settings', 'Settings']] as const
 export function App() {
   const [page = '', id = '', sub = ''] = useRoute()
   useEffect(() => { document.title = APP_NAME; void navigator.storage?.persist?.() }, [])
@@ -25,7 +26,7 @@ export function App() {
         </div>
       </nav>
       <main className="mx-auto max-w-5xl px-4 pt-8 pb-24">
-        {page === 'today' ? <Today /> : page === 'check' ? <Check demo={id === 'demo'} /> : page === 'closet' ? <Closet view={id} /> : page === 'guide' ? <Guide /> : page === 'settings' ? <Settings />
+        {page === 'today' ? <Today /> : page === 'work' ? <Work /> : page === 'check' ? <Check demo={id === 'demo'} /> : page === 'closet' ? <Closet view={id} /> : page === 'guide' ? <Guide /> : page === 'settings' ? <Settings />
           : page === 'trip' && id === 'new' ? <TripForm key="new" id={null} /> : page === 'trip' && sub === 'edit' ? <TripForm key={id} id={id} />
           : page === 'trip' && sub === 'pack' ? <Packing id={id} /> : page === 'trip' ? <PlanView key={id} id={id} /> : <Trips />}
       </main>

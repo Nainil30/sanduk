@@ -59,6 +59,12 @@ Each idea was judged on how often it would be used, whether it strengthens the m
 | Shopping links | The app is about using what you own |
 | Accounts and sync | Needs a server, which would end free and private. Backups cover a new laptop |
 
+## Work rotation
+
+- You asked for a Monday to Friday plan that repeats looks. Both of your examples are 12 workdays apart, so that is the rule.
+- It has its own small solver, `src/engine/rota.ts`. The trip planner minimises luggage, while this one minimises washing. Both use the same outfit rules and scores.
+- It plans Monday to Friday only. Holidays and home-working days are not handled yet.
+
 ## Dependencies
 
 React and React DOM (interface), Dexie (storage), Zod (validation), fflate (zip files), onnxruntime-web (cutout model). Vite, Tailwind, TypeScript, Vitest, fast-check, Playwright and ESLint are for development only. TypeScript stays at 6.0.3 until `typescript-eslint` supports version 7.

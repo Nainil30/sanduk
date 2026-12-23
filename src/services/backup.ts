@@ -4,14 +4,15 @@ import { APP_NAME, BACKUP_VERSION } from '../config/app.ts'
 import { hasOccasion } from '../data/occasions.ts'
 import { hasType } from '../data/taxonomy.ts'
 import { Garment, Profile, Trip } from '../model/schema.ts'
+import { getRota, SavedRota } from './rota.ts'
 import { db, getCloset, getProfile, setSetting } from './db.ts'
 
-const Backup = z.object({ app: z.literal('sanduk'), version: z.number().int().max(BACKUP_VERSION), exportedAt: z.string(), garments: z.array(Garment), trips: z.array(Trip), profile: Profile, photos: z.array(z.object({ id: z.string().regex(/^[\w-]+$/), hash: z.string(), cutoutType: z.string() })) })
+const Backup = z.object({ app: z.literal('sanduk'), version: z.number().int().max(BACKUP_VERSION), exportedAt: z.string(), garments: z.array(Garment), trips: z.array(Trip), profile: Profile, rota: SavedRota.nullable().default(null), photos: z.array(z.object({ id: z.string().regex(/^[\w-]+$/), hash: z.string(), cutoutType: z.string() })) })
 
 /** The API key is deliberately left out. */
 export async function exportBackup(): Promise<Blob> {
   const photos = await db.photos.toArray()
-  const data: z.infer<typeof Backup> = { app: 'sanduk', version: BACKUP_VERSION, exportedAt: new Date().toISOString(), garments: await getCloset(), trips: await db.trips.toArray(), profile: await getProfile(), photos: photos.map((p) => ({ id: p.id, hash: p.hash, cutoutType: p.cutout.type })) }
+  const data: z.infer<typeof Backup> = { app: 'sanduk', version: BACKUP_VERSION, exportedAt: new Date().toISOString(), garments: await getCloset(), trips: await db.trips.toArray(), profile: await getProfile(), rota: await getRota(), photos: photos.map((p) => ({ id: p.id, hash: p.hash, cutoutType: p.cutout.type })) }
   const files: Zippable = { 'data.json': strToU8(JSON.stringify(data, null, 1)) }
   for (const p of photos) {
     files[`photos/${p.id}-crop`] = [new Uint8Array(await p.crop.arrayBuffer()), { level: 0 }]
@@ -32,7 +33,7 @@ export async function importBackup(file: Blob): Promise<{ garments: number; trip
   const trips = b.trips.filter((t) => hasOccasion(t.defaultDay) && hasOccasion(t.defaultEvening) && t.activities.every((a) => hasOccasion(a.occasion)))
   const blob = (name: string, type: string): Blob | null => (files[name] ? new Blob([files[name] as Uint8Array<ArrayBuffer>], { type }) : null)
   const photos = b.photos.flatMap((p) => { const crop = blob(`photos/${p.id}-crop`, 'image/jpeg'), cutout = blob(`photos/${p.id}-cutout`, /^image\/(webp|png|jpeg)$/.test(p.cutoutType) ? p.cutoutType : 'image/jpeg'); return crop && cutout ? [{ id: p.id, hash: p.hash, crop, cutout }] : [] })
-  await db.transaction('rw', db.garments, db.trips, db.photos, db.settings, async () => { await db.garments.bulkPut(garments); await db.trips.bulkPut(trips); await db.photos.bulkPut(photos); await setSetting('profile', b.profile) })
+  await db.transaction('rw', db.garments, db.trips, db.photos, db.settings, async () => { await db.garments.bulkPut(garments); await db.trips.bulkPut(trips); await db.photos.bulkPut(photos); await setSetting('profile', b.profile); if (b.rota) await setSetting('rota', b.rota) })
   return { garments: garments.length, trips: trips.length }
 }
 export function download(blob: Blob, name: string): void {

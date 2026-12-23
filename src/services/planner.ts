@@ -1,5 +1,6 @@
 import { demoCloset, demoOf, demoWeather } from '../data/demo.ts'
 import type { ClosetCheck } from '../engine/check.ts'
+import type { Rota, RotaInput } from '../engine/rota.ts'
 import type { Job } from './planner.worker.ts'
 import type { Plan } from '../engine/types.ts'
 import { PlanInput, type Garment, type Trip } from '../model/schema.ts'
@@ -9,10 +10,10 @@ import { getWeather, type WeatherResult } from './weather.ts'
 let worker: Worker | null = null
 let next = 1
 const waiting = new Map<number, { resolve: (p: never) => void; reject: (e: Error) => void }>()
-function solve<T extends Plan | ClosetCheck>(job: Job): Promise<T> {
+function solve<T extends Plan | ClosetCheck | Rota>(job: Job): Promise<T> {
   if (!worker) {
     worker = new Worker(new URL('./planner.worker.ts', import.meta.url), { type: 'module' })
-    worker.onmessage = (e: MessageEvent<{ id: number; result?: Plan | ClosetCheck; error?: string }>) => { const w = waiting.get(e.data.id); waiting.delete(e.data.id); if (e.data.result) w?.resolve(e.data.result as never); else w?.reject(new Error(e.data.error ?? 'Planning failed.')) }
+    worker.onmessage = (e: MessageEvent<{ id: number; result?: Plan | ClosetCheck | Rota; error?: string }>) => { const w = waiting.get(e.data.id); waiting.delete(e.data.id); if (e.data.result) w?.resolve(e.data.result as never); else w?.reject(new Error(e.data.error ?? 'Planning failed.')) }
     worker.onerror = () => { for (const w of waiting.values()) w.reject(new Error('The planner stopped. Reload the page and try again.')); waiting.clear(); worker?.terminate(); worker = null }
   }
   const id = next++
@@ -29,6 +30,7 @@ async function weatherFor(trip: Trip, force: boolean): Promise<WeatherResult> {
   if (d && !d.live && !moved) return sample('')
   try { return await getWeather(trip.place, trip.startDate, trip.endDate, force) } catch (e) { if (d && !moved) return sample('Could not reach the weather service, so this example uses sample weather.'); throw e }
 }
+export const solveRota = (rota: RotaInput): Promise<Rota> => solve<Rota>({ rota })
 export const runCheck = async (closet: Garment[]): Promise<ClosetCheck> => solve<ClosetCheck>({ check: { closet: closet.filter((g) => !needsType(g)), profile: await getProfile() } })
 
 export async function planTrip(trip: Trip, forceWeather = false): Promise<SavedPlan> {

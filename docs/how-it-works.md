@@ -52,6 +52,32 @@ Open **Why this, and other options**, then **Score details**, to see them for an
 
 **7. What you see.** One recommended outfit per part, up to two alternatives, a rain or cold backup, and the reasons.
 
+## Work outfits
+
+**Work** plans the next 20 workdays for one location.
+
+**The pattern.** A look comes back after 12 workdays, which is two weeks and two weekdays:
+
+| First worn | Comes back |
+|---|---|
+| Monday, week 1 | Wednesday, week 3 |
+| Tuesday, week 2 | Thursday, week 4 |
+| Thursday, week 1 | Monday, week 4 |
+
+So 12 looks cover four weeks, and no look returns on the same weekday.
+
+**What repeats.** The top, bottom and shoes. Layers are chosen again for each day's weather, using the forecast for about two weeks and estimates after that.
+
+**Less washing and ironing.** Each look is chosen for both of its days at once. The planner then adds a cost for every extra garment, wash and ironed piece. So it shares trousers between looks and prefers clothes that can be worn again before washing. The same top rests for at least four workdays when possible.
+
+**Very cold days.** You still have to go to work, so it shows the warmest sensible outfit you own, marked **Not warm enough**, and says what would help.
+
+**When it cannot hold the pattern.** If the weather rules a look out, that day gets a different one. With too few clothes, looks repeat sooner, and it says when you would need a midweek wash.
+
+**Staying put.** Opening the page updates the weather if it is more than six hours old. Outfits you were already shown stay, unless they no longer work.
+
+To change the pattern, edit `gap` under `ROTA` in `src/config/engine.ts`. The washing and ironing costs are there too.
+
 ## The other two screens
 
 **Today** is a one-day trip. It uses the same planner and today's forecast, with no bag limit.
@@ -91,6 +117,7 @@ So it packs 45% fewer items than the first and 27% fewer than the second, for a 
 | What unplanned days are like | Edit trip, step 2, **Other days are mostly** |
 | Pack lighter, or with more variety | Edit trip, step 3, **Packing style** |
 | Bag, laundry, shoes | Edit trip, step 3 |
+| How many days you wear something before washing | Closet, open the item, **Days worn before washing** |
 | How warm or dressy one item is | Closet, open the item |
 
 ### In the files

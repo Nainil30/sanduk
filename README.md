@@ -14,6 +14,7 @@ It runs on your own laptop, costs nothing, and needs no account or API key.
 
 - **Plans the whole trip together**, so clothes get reused and the bag stays small.
 - **Works on ordinary days too.** **Today** picks an outfit for today's weather.
+- **Plans your work outfits.** **Work** covers four weeks of Monday to Friday, repeats each look after 12 workdays, and lists what to wash each weekend.
 - **Checks your closet.** See which events and weather your clothes cover, and which one item would help most.
 - **Explains itself.** The planner is ordinary, tested code, not an LLM.
 - **Treats Indian and Western events equally:** haldi, sangeet and temple visits sit beside weddings, hikes and work.
@@ -77,6 +78,7 @@ After the trip, say what you wore. The app favours those items next time.
 ## Every day
 
 - **Today:** choose your place once, say what kind of day it is, and click **Pick my outfits**.
+- **Work:** choose your work location and how dressy your office is, then click **Plan 4 weeks**. Outfits stay fixed and only the layers follow the weather. **Choose a different outfit** replaces one you don't like. **Plan the next 4 weeks** carries on the same pattern.
 - **Closet**, then **Check what it covers:** a grid of 9 kinds of plan in 5 kinds of weather. Choose a square to see the outfit, or what is missing. Do this before buying anything.
 
 ## How it decides
